@@ -1,0 +1,209 @@
+// Tạo database, tạo bảng và thêm dữ liệu mẫu. Chạy: npm run db:setup
+// Chạy lại nhiều lần không mất dữ liệu: bảng đã có thì giữ, đã có tài khoản thì không thêm mẫu nữa.
+import { readFile } from 'node:fs/promises';
+import bcrypt from 'bcryptjs';
+import mysql from 'mysql2/promise';
+import { env } from '../src/config/env.js';
+import { QUYEN } from '../src/config/quyen.js';
+import { homNay } from '../src/services/ngay.js';
+
+// Mật khẩu chung của các tài khoản mẫu, chỉ dùng khi học và demo
+const MAT_KHAU_MAU = 'phongmach123';
+
+const THAMSO = {
+  SoBenhNhanToiDa: 40, TienKham: 30000, TyLeGiaBan: '1.0', NguongTonThap: 10,
+  SoLoaiBenhToiDa: 5, SoLoaiThuocToiDa: 30, SoDonViToiDa: 2, SoCachDungToiDa: 4,
+};
+const Q = QUYEN;
+const NHOM = {
+  admin: Object.values(Q),
+  manager: [Q.TRA_CUU_BN, Q.TRA_CUU_THUOC, Q.BAO_CAO],
+  doctor: [Q.KHAM, Q.TRA_CUU_BN, Q.TRA_CUU_THUOC],
+  pharmacy_reception: [Q.TIEP_NHAN, Q.DS_KHAM, Q.TRA_CUU_BN, Q.HOA_DON, Q.TRA_CUU_THUOC, Q.NHAP_THUOC],
+};
+const TAI_KHOAN = [
+  ['admin', 'Nguyễn Minh Tâm', 'admin', 'active'],
+  ['quanly.ha', 'Lê Thu Hà', 'manager', 'active'],
+  ['bacsi.vinh', 'Phạm Quang Vinh', 'doctor', 'active'],
+  ['tiepnhan.mai', 'Trần Ngọc Mai', 'pharmacy_reception', 'active'],
+  ['tiepnhan.khoa', 'Đỗ Anh Khoa', 'pharmacy_reception', 'inactive'],
+];
+const LOAIBENH = ['Cảm cúm', 'Viêm họng', 'Đau dạ dày', 'Tăng huyết áp', 'Rối loạn tiêu hóa'];
+const DONVITINH = ['Viên', 'Chai'];
+const CACHDUNG = ['Uống sau ăn', 'Uống trước ăn', 'Ngậm', 'Uống khi sốt'];
+const THUOC = [
+  // tên, mã đơn vị tính, tồn kho, đơn giá, còn sử dụng
+  ['Paracetamol 500mg', 1, 820, 1500, true], ['Amoxicillin 500mg', 1, 8, 3200, true],
+  ['Siro ho Prospan', 2, 34, 85000, true], ['Omeprazole 20mg', 1, 240, 2800, true],
+  ['Vitamin C 500mg', 1, 460, 1200, true], ['Strepsils', 1, 6, 2500, true],
+  ['Amlodipine 5mg', 1, 300, 1800, true], ['Berberin 100mg', 1, 150, 600, true],
+  ['Siro Ích Nhi', 2, 0, 42000, false],
+];
+// Cột cuối là trạng thái lượt khám hôm nay; null = có hồ sơ nhưng hôm nay không khám
+const BENHNHAN = [
+  ['Nguyễn Văn An', 'Nam', 1985, '12 Lê Lợi, Q.1, TP.HCM', 'da_thanh_toan'],
+  ['Trần Thị Bích', 'Nữ', 1992, '45 Nguyễn Trãi, Q.5, TP.HCM', 'cho_thanh_toan'],
+  ['Lê Hoàng Cường', 'Nam', 1978, '8 Võ Văn Ngân, TP. Thủ Đức', 'da_thanh_toan'],
+  ['Phạm Thị Dung', 'Nữ', 2001, '102 CMT8, Q.3, TP.HCM', 'cho_thanh_toan'],
+  ['Bùi Thanh Hương', 'Nữ', 1988, '61 Trường Chinh, Tân Bình', 'cho_kham'],
+  ['Ngô Văn Khánh', 'Nam', 1972, '19 Kha Vạn Cân, TP. Thủ Đức', 'cho_kham'],
+  ['Đỗ Thị Lan', 'Nữ', 1995, '88 Nguyễn Văn Linh, Q.7, TP.HCM', 'cho_kham'],
+  ['Nguyễn Văn Bình', 'Nam', 1979, '5 Pasteur, Q.3, TP.HCM', null],
+  ['Nguyễn Văn Tài', 'Nam', 2003, '9 Hậu Giang, Q.6, TP.HCM', null],
+];
+// Các lần khám trước đây, để thử phần lịch sử và kê lại đơn. Thuốc: [mã thuốc, số lượng, mã cách dùng, nhà cung cấp]
+const LAN_KHAM_CU = [
+  { benhNhan: 'Bùi Thanh Hương', cachDay: 195, trieuChung: 'Sốt, sổ mũi', loaiBenh: 1,
+    thuoc: [[1, 10, 4, 'Dược Hậu Giang'], [5, 10, 1, 'Traphaco']] },
+  { benhNhan: 'Bùi Thanh Hương', cachDay: 57, trieuChung: 'Đau rát họng', loaiBenh: 2,
+    thuoc: [[1, 10, 4, 'Dược Hậu Giang'], [2, 14, 1, 'Domesco'], [5, 10, 1, 'Traphaco']] },
+];
+
+// Bệnh nhân khám rải rác trong tháng trước, để màn Báo cáo tháng có số liệu
+const BENH_NHAN_THANG_TRUOC = [
+  ['Huỳnh Gia Bảo', 'Nam', 2016], ['Lý Mỹ Châu', 'Nữ', 1983], ['Võ Thành Đạt', 'Nam', 1990], ['Mai Thu Giang', 'Nữ', 1998],
+  ['Đinh Quốc Hùng', 'Nam', 1965], ['Trương Ngọc Khuê', 'Nữ', 2008], ['Cao Minh Long', 'Nam', 1987], ['Tạ Bích Ngân', 'Nữ', 1976],
+];
+const DON_MAU = [
+  ['Sốt, ho', 1, [[1, 10, 4, 'Dược Hậu Giang'], [5, 10, 1, 'Traphaco']]],
+  ['Đau rát họng', 2, [[2, 14, 1, 'Domesco'], [1, 6, 4, 'Dược Hậu Giang']]],
+  ['Đau thượng vị sau ăn', 3, [[4, 14, 2, 'Stada']]],
+  ['Chóng mặt, nhức đầu', 4, [[7, 30, 1, 'Pymepharco']]],
+  ['Tiêu chảy, đầy hơi', 5, [[8, 20, 2, 'Mekophar']]],
+  ['Khám sức khỏe', 1, []],
+];
+// Phiếu nhập cũ: số ngày trước và [mã thuốc, số lượng, đơn giá nhập]. Tồn kho ở trên đã gồm các lần nhập này.
+const PHIEU_NHAP_CU = [
+  { cachDay: 34, thuoc: [[1, 500, 1500], [5, 300, 1200], [3, 20, 85000]] },
+  { cachDay: 12, thuoc: [[4, 100, 2800], [7, 200, 1800]] },
+];
+
+const { database, ...ketNoi } = env.db;
+const db = await mysql.createConnection({ ...ketNoi, charset: 'utf8mb4', multipleStatements: true }).catch((e) => {
+  console.error(`Không kết nối được MySQL: ${e.message || e.code}`);
+  console.error('Kiểm tra MySQL đã bật chưa và DB_USER, DB_PASSWORD trong server/.env');
+  process.exit(1);
+});
+
+const them = async (sql, values) => (await db.execute(sql, values))[0].insertId;
+
+async function themPhieuKham({ maDS, maBacSi, trieuChung, loaiBenh, daPhat, thuoc }) {
+  const maPK = await them(
+    'INSERT INTO PHIEUKHAM (MaDSKham, MaBacSi, TrieuChung, MaLoaiBenh, DaPhatThuoc) VALUES (?, ?, ?, ?, ?)',
+    [maDS, maBacSi, trieuChung, loaiBenh, daPhat],
+  );
+  for (const [maThuoc, soLuong, maCachDung, nhaCungCap] of thuoc) {
+    const gia = THUOC[maThuoc - 1][3] * Number(THAMSO.TyLeGiaBan);
+    await them(
+      'INSERT INTO CT_DONTHUOC (MaPhieuKham, MaThuoc, SoLuong, MaCachDung, DonGia, NhaCungCap) VALUES (?, ?, ?, ?, ?, ?)',
+      [maPK, maThuoc, soLuong, maCachDung, gia, nhaCungCap],
+    );
+  }
+  return maPK;
+}
+
+async function themDuLieuMau() {
+  for (const [ten, giaTri] of Object.entries(THAMSO)) {
+    await them('INSERT INTO THAMSO VALUES (?, ?)', [ten, String(giaTri)]);
+  }
+  for (const ten of LOAIBENH) await them('INSERT INTO LOAIBENH (TenLoaiBenh) VALUES (?)', [ten]);
+  for (const ten of DONVITINH) await them('INSERT INTO DONVITINH (TenDVT) VALUES (?)', [ten]);
+  for (const ten of CACHDUNG) await them('INSERT INTO CACHDUNG (TenCachDung) VALUES (?)', [ten]);
+
+  const maChucNang = {};
+  for (const ten of Object.values(QUYEN)) {
+    maChucNang[ten] = await them('INSERT INTO CHUCNANG (TenChucNang) VALUES (?)', [ten]);
+  }
+  const maNhom = {};
+  for (const [ten, dsQuyen] of Object.entries(NHOM)) {
+    maNhom[ten] = await them('INSERT INTO NHOMNGUOIDUNG (TenNhom) VALUES (?)', [ten]);
+    for (const q of dsQuyen) await them('INSERT INTO PHANQUYEN VALUES (?, ?)', [maNhom[ten], maChucNang[q]]);
+  }
+  const bam = await bcrypt.hash(MAT_KHAU_MAU, 10);
+  const maUser = {};
+  for (const [username, hoTen, nhom, status] of TAI_KHOAN) {
+    maUser[username] = await them(
+      'INSERT INTO USERS (username, password, full_name, MaNhom, status) VALUES (?, ?, ?, ?, ?)',
+      [username, bam, hoTen, maNhom[nhom], status],
+    );
+  }
+  for (const [ten, dvt, ton, gia, conDung] of THUOC) {
+    await them(
+      'INSERT INTO THUOC (TenThuoc, MaDVT, SoLuongTon, DonGiaBan, DonGiaNhap, is_active) VALUES (?, ?, ?, ?, ?, ?)',
+      [ten, dvt, ton, gia * Number(THAMSO.TyLeGiaBan), gia, conDung],
+    );
+  }
+  const themHoaDon = (maPK, daTra) => them(
+    'INSERT INTO HOADON (MaPhieuKham, MaNguoiLap, TienKham, DaThanhToan) VALUES (?, ?, ?, ?)',
+    [maPK, maUser['tiepnhan.mai'], THAMSO.TienKham, daTra],
+  );
+  const maBenhNhan = {};
+  for (const [hoTen, gioiTinh, namSinh, diaChi, trangThai] of BENHNHAN) {
+    const maBN = await them(
+      'INSERT INTO BENHNHAN (HoTen, GioiTinh, NamSinh, DiaChi) VALUES (?, ?, ?, ?)',
+      [hoTen, gioiTinh, namSinh, diaChi],
+    );
+    maBenhNhan[hoTen] = maBN;
+    if (!trangThai) continue;
+    const maDS = await them('INSERT INTO DANHSACHKHAM (NgayKham, MaBenhNhan) VALUES (?, ?)', [homNay(), maBN]);
+    if (trangThai === 'cho_kham') continue;
+    const daTra = trangThai === 'da_thanh_toan';
+    const maPK = await themPhieuKham({
+      maDS, maBacSi: maUser['bacsi.vinh'], trieuChung: 'Sốt nhẹ, ho', loaiBenh: 1, daPhat: daTra,
+      thuoc: [[1, 10, 1, 'Dược Hậu Giang']],
+    });
+    await themHoaDon(maPK, daTra);
+  }
+  for (const k of LAN_KHAM_CU) {
+    const maDS = await them(
+      'INSERT INTO DANHSACHKHAM (NgayKham, MaBenhNhan) VALUES (CURRENT_DATE - INTERVAL ? DAY, ?)',
+      [k.cachDay, maBenhNhan[k.benhNhan]],
+    );
+    await themHoaDon(await themPhieuKham({ ...k, maDS, maBacSi: maUser['bacsi.vinh'], daPhat: true }), true);
+  }
+
+  const maBNCu = [];
+  for (const [hoTen, gioiTinh, namSinh] of BENH_NHAN_THANG_TRUOC) {
+    maBNCu.push(await them('INSERT INTO BENHNHAN (HoTen, GioiTinh, NamSinh) VALUES (?, ?, ?)', [hoTen, gioiTinh, namSinh]));
+  }
+  const [nam, thang] = homNay().split('-').map(Number);
+  const thangTruoc = thang === 1 ? `${nam - 1}-12` : `${nam}-${String(thang - 1).padStart(2, '0')}`;
+  for (let ngay = 2; ngay <= 28; ngay += 2) {
+    for (let k = 0; k <= ngay % 3; k++) {
+      const [trieuChung, loaiBenh, thuoc] = DON_MAU[(ngay / 2 + k) % DON_MAU.length];
+      const maDS = await them('INSERT INTO DANHSACHKHAM (NgayKham, MaBenhNhan) VALUES (?, ?)',
+        [`${thangTruoc}-${String(ngay).padStart(2, '0')}`, maBNCu[(ngay / 2 + k * 3) % maBNCu.length]]);
+      await themHoaDon(await themPhieuKham({ maDS, maBacSi: maUser['bacsi.vinh'], trieuChung, loaiBenh, daPhat: true, thuoc }), true);
+    }
+  }
+  for (const { cachDay, thuoc } of PHIEU_NHAP_CU) {
+    const maPN = await them('INSERT INTO PHIEUNHAP (NgayNhap) VALUES (CURRENT_DATE - INTERVAL ? DAY)', [cachDay]);
+    for (const [maThuoc, soLuong, donGia] of thuoc) {
+      await them('INSERT INTO CT_PHIEUNHAP VALUES (?, ?, ?, ?)', [maPN, maThuoc, soLuong, donGia]);
+    }
+  }
+}
+
+try {
+  const ten = mysql.escapeId(database);
+  await db.query(`CREATE DATABASE IF NOT EXISTS ${ten} CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`);
+  await db.query(`USE ${ten}`);
+  await db.query(await readFile(new URL('../../database/schema.sql', import.meta.url), 'utf8'));
+  console.log(`Đã tạo các bảng trong database ${database}`);
+
+  const [[{ n }]] = await db.query('SELECT COUNT(*) AS n FROM USERS');
+  if (n > 0) {
+    console.log('Database đã có dữ liệu, không thêm dữ liệu mẫu.');
+  } else {
+    await db.beginTransaction();
+    await themDuLieuMau();
+    await db.commit();
+    console.log('Đã thêm dữ liệu mẫu. Tên đăng nhập và mật khẩu mẫu: xem đầu file server/scripts/setup-db.js');
+  }
+} catch (e) {
+  await db.rollback();
+  console.error(`Lỗi khi tạo database: ${e.message}`);
+  process.exitCode = 1;
+} finally {
+  await db.end();
+}
