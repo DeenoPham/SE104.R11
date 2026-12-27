@@ -40,13 +40,20 @@ export default function PhanQuyen({ nhom, suaDuoc, onXong }) {
       {loi && <div className="bd"><Note kind="w">{loi}</Note></div>}
       <div style={{ overflowX: 'auto' }}>
         <table className="perm">
-          <thead><tr><th>Chức năng</th>{nhom.map((n) => <th key={n.MaNhom}>{TEN_NHOM[n.TenNhom] ?? n.TenNhom}</th>)}</tr></thead>
+          <thead>
+            <tr>
+              <th>Chức năng</th>
+              {nhom.map((n) => (
+                <th key={n.MaNhom} className={n.TenNhom === 'admin' ? 'col-lock' : ''}>{TEN_NHOM[n.TenNhom] ?? n.TenNhom}</th>
+              ))}
+            </tr>
+          </thead>
           <tbody>
             {CHUC_NANG.map((q) => (
               <tr key={q}>
                 <td>{q}</td>
                 {nhom.map((n) => (
-                  <td key={n.MaNhom}>
+                  <td key={n.MaNhom} className={n.TenNhom === 'admin' ? 'col-lock' : ''}>
                     <input type="checkbox" aria-label={`${TEN_NHOM[n.TenNhom] ?? n.TenNhom}: ${q}`} checked={quyenCua(n).includes(q)}
                       disabled={!suaDuoc || n.TenNhom === 'admin'} onChange={() => setSua({ ...sua, [n.MaNhom]: batTat(quyenCua(n), q) })} />
                   </td>

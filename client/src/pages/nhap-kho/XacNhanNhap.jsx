@@ -14,7 +14,7 @@ export default function XacNhanNhap({ dong, ngay, tong, tyLe, onDong, onLuu }) {
         <button type="button" className="btn p" disabled={dangGui} onClick={() => { setDangGui(true); onLuu(); }}><Icon name="save" />Lưu phiếu nhập</button>
       </>}>
       <p className="muted" style={{ marginBottom: 14 }}>Phiếu nhập đã lưu không sửa được. Kiểm tra lại tồn kho và giá bán mới:</p>
-      <div style={{ overflowX: 'auto', border: '1px solid var(--line)' }}>
+      <div className="tbl-wrap">
         <table>
           <thead><tr><th>Thuốc</th><th className="r">Tồn hiện tại</th><th className="r">Nhập thêm</th><th className="r">Tồn mới</th><th className="r">Giá bán mới</th></tr></thead>
           <tbody>

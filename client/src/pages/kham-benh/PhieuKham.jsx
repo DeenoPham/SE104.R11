@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import Icon from '../../components/Icon.jsx';
 import TimThuoc from '../../components/TimThuoc.jsx';
-import { Field, MoTa, Note, Select } from '../../components/ui.jsx';
+import { MoTa, Note, Select } from '../../components/ui.jsx';
 import { api } from '../../lib/api.js';
 import { tien } from '../../lib/chu.js';
 import { hienNgay, homNay } from '../../lib/ngay.js';
@@ -43,15 +43,15 @@ export default function PhieuKham({ benhNhan, danhMuc, phieu, onSua, onDaLuu, on
       <div className="phieu" style={{ paddingBottom: 0 }}>
         <div className="row" style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
           <div className="hint"><b style={{ color: 'var(--ink)', fontSize: 'var(--label)' }}>PHÒNG MẠCH UIT</b><br />Khu phố 6, P. Linh Trung, TP. Thủ Đức</div>
-          <div className="hint r">Mã lượt khám: <b style={{ color: 'var(--ink)' }}>#{benhNhan.MaDSKham}</b><br />Ngày khám: <b style={{ color: 'var(--ink)' }}>{hienNgay(homNay())}</b></div>
+          <div className="hint r">Mã lượt khám: <b className="code-id" style={{ color: 'var(--ink)' }}>#{benhNhan.MaDSKham}</b><br />Ngày khám: <b className="num" style={{ color: 'var(--ink)' }}>{hienNgay(homNay())}</b></div>
         </div>
         <h2 className="ttl" style={{ margin: '14px 0 18px' }}>PHIẾU KHÁM BỆNH & ĐƠN THUỐC</h2>
 
-        <div className="hang" style={{ gridTemplateColumns: '2fr 1fr 1fr 3fr' }}>
-          <Field label="Họ tên" readOnly value={benhNhan.HoTen} />
-          <Field label="Giới tính" readOnly value={benhNhan.GioiTinh} />
-          <Field label="Năm sinh" readOnly value={benhNhan.NamSinh} />
-          <Field label="Địa chỉ" readOnly value={benhNhan.DiaChi ?? ''} />
+        <div className="bn-strip" aria-label="Thông tin bệnh nhân">
+          <div><div className="k">Họ và tên</div><div className="v">{benhNhan.HoTen}</div></div>
+          <div><div className="k">Giới tính</div><div className="v normal">{benhNhan.GioiTinh}</div></div>
+          <div><div className="k">Năm sinh</div><div className="v normal num">{benhNhan.NamSinh} ({new Date().getFullYear() - benhNhan.NamSinh} tuổi)</div></div>
+          <div><div className="k">Địa chỉ</div><div className="v normal">{benhNhan.DiaChi || '—'}</div></div>
         </div>
         <div className="hang" style={{ gridTemplateColumns: '2fr 1fr' }}>
           <div className="f">
