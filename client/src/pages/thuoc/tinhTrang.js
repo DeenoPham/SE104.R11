@@ -1,7 +1,7 @@
 // Tình trạng của một thuốc, dùng cho nhãn trong bảng và bộ lọc
 export const TINH_TRANG = {
   con_hang: ['ok', 'Còn hàng'],
-  sap_het: ['b', 'Sắp hết'],
+  sap_het: ['warn', 'Sắp hết'],
   het_hang: ['b', 'Hết hàng'],
   ngung: ['n', 'Ngừng sử dụng'],
 };

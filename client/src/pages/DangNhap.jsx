@@ -2,6 +2,12 @@ import { useState } from 'react';
 import { Field, Note } from '../components/ui.jsx';
 import { useAuth } from '../lib/AuthContext.jsx';
 
+const QUY_TRINH = [
+  ['01', 'Tiếp nhận & danh sách khám', 'Tra cứu hồ sơ cũ, kiểm tra giới hạn khám trong ngày (BM1)', 'QĐ1'],
+  ['02', 'Khám bệnh & kê đơn thuốc', 'Ghi triệu chứng, chẩn đoán loại bệnh và trừ tồn kho tự động (BM2)', 'QĐ2'],
+  ['03', 'Hóa đơn & phát thuốc', 'Tổng hợp tiền khám, tiền thuốc và đối chiếu trước khi giao (BM4)', 'QĐ4'],
+];
+
 export default function DangNhap() {
   const { dangNhap } = useAuth();
   const [username, setUsername] = useState('');
@@ -14,7 +20,7 @@ export default function DangNhap() {
     setLoi(null);
     setDangGui(true);
     try {
-      await dangNhap(username, password); // thành công thì App tự chuyển sang trang chủ
+      await dangNhap(username, password);
     } catch (err) {
       setLoi(err);
       setDangGui(false);
@@ -26,21 +32,51 @@ export default function DangNhap() {
       <div className="l">
         <div className="brand">
           <div className="logo">UIT</div>
-          <div><b style={{ fontSize: 20 }}>Phòng mạch UIT</b><span style={{ color: 'var(--pastel)' }}>Quản lý phòng mạch tư</span></div>
+          <div>
+            <b style={{ fontSize: 18 }}>Phòng mạch UIT</b>
+            <span style={{ color: 'rgba(231,246,243,.75)' }}>Hệ thống quản lý phòng mạch tư</span>
+          </div>
         </div>
-        <div>
-          <h2 style={{ fontSize: 40, lineHeight: 1.25, maxWidth: 620 }}>Tiếp nhận, khám, kê đơn và thu tiền trên một màn hình.</h2>
-          <p style={{ marginTop: 16, color: 'var(--soft)', fontSize: 18, maxWidth: 560 }}>
-            Bác sĩ, quản lý và nhân viên tiếp nhận – kho thuốc dùng chung một hệ thống, mỗi người chỉ thấy đúng chức năng của mình.
+
+        <div className="login-hero">
+          <h2>Tiếp nhận, khám, kê đơn và thu tiền trên một luồng thống nhất</h2>
+          <p>
+            Bác sĩ, quản lý và nhân viên tiếp nhận – kho thuốc làm việc trên cùng dữ liệu thời gian thực, phân quyền đúng vai trò.
           </p>
+
+          <div className="login-preview" aria-label="Quy trình nghiệp vụ phòng mạch">
+            <div className="login-preview-hd">
+              <span>Luồng vận hành trong ngày</span>
+              <span style={{ fontFamily: 'var(--mono)' }}>BM1 → BM2 → BM4</span>
+            </div>
+            {QUY_TRINH.map(([so, ten, moTa, qd]) => (
+              <div key={so} className="login-step">
+                <div className="num-badge">{so}</div>
+                <div>
+                  <b>{ten}</b>
+                  <span>{moTa}</span>
+                </div>
+                <div className="st">{qd}</div>
+              </div>
+            ))}
+          </div>
         </div>
-        <div style={{ color: 'var(--pastel)', fontSize: 'var(--cap)' }}>SE104 · Nhập môn Công nghệ phần mềm</div>
+
+        <div style={{ color: 'rgba(231,246,243,.65)', fontSize: 'var(--cap)' }}>
+          SE104 · Nhập môn Công nghệ phần mềm · Trường ĐH Công nghệ Thông tin
+        </div>
       </div>
+
       <div className="rt">
-        <form style={{ width: '100%', maxWidth: 420 }} onSubmit={gui}>
-          <h1 style={{ fontSize: 'var(--h1)' }}>Đăng nhập</h1>
-          <p className="muted" style={{ margin: '6px 0 28px' }}>Dùng tài khoản do quản trị viên cấp.</p>
-          <div className="grid" style={{ gap: 18 }}>
+        <form className="login-card" onSubmit={gui}>
+          <div style={{ marginBottom: 24 }}>
+            <h1 style={{ fontSize: 24, fontWeight: 600 }}>Đăng nhập hệ thống</h1>
+            <p className="muted" style={{ marginTop: 6, fontSize: 'var(--label)' }}>
+              Sử dụng tài khoản nội bộ do quản trị viên phòng mạch cấp
+            </p>
+          </div>
+
+          <div className="grid" style={{ gap: 16 }}>
             {loi && (
               <Note kind="w" icon={loi.code === 'BI_KHOA' ? 'lock' : 'alert'}>
                 <b>{loi.message}</b>
@@ -48,14 +84,16 @@ export default function DangNhap() {
                 {loi.code === 'BI_KHOA' && ' Liên hệ quản trị viên để mở khóa.'}
               </Note>
             )}
-            <Field label="Tên đăng nhập" icon="user" autoComplete="username" autoFocus
+            <Field label="Tên đăng nhập" icon="user" placeholder="VD: admin, bacsi.vinh" autoComplete="username" autoFocus
               value={username} onChange={(e) => setUsername(e.target.value)} />
-            <Field label="Mật khẩu" icon="lock" type="password" autoComplete="current-password"
+            <Field label="Mật khẩu" icon="lock" type="password" placeholder="Nhập mật khẩu" autoComplete="current-password"
               value={password} onChange={(e) => setPassword(e.target.value)} />
-            <button className="btn p lg" style={{ justifyContent: 'center', marginTop: 6 }} disabled={dangGui || !username || !password}>
+            <button className="btn p lg" style={{ justifyContent: 'center', marginTop: 4 }} disabled={dangGui || !username || !password}>
               {dangGui ? 'Đang đăng nhập…' : 'Đăng nhập'}
             </button>
-            <p className="hint" style={{ textAlign: 'center' }}>Quên mật khẩu? Liên hệ quản trị viên để đặt lại.</p>
+            <p className="hint" style={{ textAlign: 'center', marginTop: 2 }}>
+              Quên mật khẩu? Liên hệ quản trị viên để đặt lại
+            </p>
           </div>
         </form>
       </div>

@@ -41,16 +41,19 @@ export default function XemPhieu() {
               <div className="hint"><b style={{ color: 'var(--ink)', fontSize: 'var(--label)' }}>PHÒNG MẠCH UIT</b><br />Khu phố 6, P. Linh Trung, TP. Thủ Đức</div>
               {p.DonThuoc.length > 0 && (p.DaPhatThuoc ? <Chip kind="ok">Đã phát thuốc</Chip> : <Chip kind="n">Chưa phát thuốc</Chip>)}
             </div>
-            <h2 className="ttl" style={{ margin: '16px 0 22px' }}>PHIẾU KHÁM BỆNH</h2>
-            <dl className="kv" style={{ gridTemplateColumns: 'auto 1fr', marginBottom: 20 }}>
-              <dt>Họ tên</dt><dd>{p.HoTen}</dd>
-              <dt>Giới tính / Năm sinh</dt><dd>{p.GioiTinh} · {p.NamSinh}</dd>
-              <dt>Bác sĩ khám</dt><dd>{p.TenBacSi}</dd>
-              <dt>Loại bệnh dự đoán</dt><dd>{p.TenLoaiBenh}</dd>
-              <dt>Triệu chứng</dt><dd style={{ fontFamily: 'var(--fb)', fontWeight: 400, whiteSpace: 'pre-wrap' }}>{p.TrieuChung || '—'}</dd>
-            </dl>
+            <h2 className="ttl" style={{ margin: '16px 0 20px' }}>PHIẾU KHÁM BỆNH</h2>
+            <div className="info-grid">
+              <div className="info-item"><span>Họ và tên</span><b>{p.HoTen}</b></div>
+              <div className="info-item"><span>Giới tính / Năm sinh</span><b className="num">{p.GioiTinh} · {p.NamSinh}</b></div>
+              <div className="info-item"><span>Bác sĩ khám</span><b>{p.TenBacSi}</b></div>
+              <div className="info-item"><span>Loại bệnh dự đoán</span><b>{p.TenLoaiBenh}</b></div>
+              <div className="info-item" style={{ gridColumn: '1 / -1', justifyContent: 'flex-start', gap: 16 }}>
+                <span>Triệu chứng</span>
+                <span style={{ textAlign: 'left', whiteSpace: 'pre-wrap', color: 'var(--ink)' }}>{p.TrieuChung || '—'}</span>
+              </div>
+            </div>
             {p.DonThuoc.length === 0 ? <Note>Lần khám này không kê thuốc.</Note> : (
-              <div style={{ overflowX: 'auto', border: '1px solid var(--line)' }}>
+              <div className="tbl-wrap">
                 <table>
                   <thead>
                     <tr><th className="c">STT</th><th>Thuốc</th><th>Đơn vị</th><th className="r">Số lượng</th><th>Cách dùng</th><th className="r">Đơn giá lúc kê</th><th className="r">Thành tiền</th></tr>

@@ -15,24 +15,28 @@ export default function Layout() {
   return (
     <>
       <header className="top">
-        <Link className="brand" to="/" style={{ textDecoration: 'none' }}>
-          <div className="logo">UIT</div>
-          <div><b>Phòng mạch UIT</b><span>Quản lý phòng mạch tư</span></div>
-        </Link>
-        <nav>
-          <Link to="/" className={pathname === '/' ? 'on' : ''}><Icon name="home" />Trang chủ</Link>
-          {MENU.map(({ ten, icon, paths }) => {
-            const path = paths.find(duocVao);
-            return path && (
-              <Link key={ten} to={path} className={paths.some((p) => `${pathname}/`.startsWith(`${p}/`)) ? 'on' : ''}><Icon name={icon} />{ten}</Link>
-            );
-          })}
-        </nav>
-        <div className="me">
-          <div className="av">{user.full_name.split(' ').pop()[0]}</div>
-          <div><div className="n">{user.full_name}</div><div className="r">{TEN_NHOM[user.TenNhom] ?? user.TenNhom}</div></div>
-          <button className="icon-btn" title="Đổi mật khẩu" aria-label="Đổi mật khẩu" onClick={() => setDoiMatKhau(true)}><Icon name="key" /></button>
-          <button className="icon-btn" title="Đăng xuất" aria-label="Đăng xuất" onClick={dangXuat}><Icon name="logout" /></button>
+        <div className="top-in">
+          <Link className="brand" to="/" style={{ textDecoration: 'none' }}>
+            <div className="logo">UIT</div>
+            <div><b>Phòng mạch UIT</b><span>Quản lý phòng mạch tư</span></div>
+          </Link>
+          <nav aria-label="Điều hướng chính">
+            <Link to="/" className={pathname === '/' ? 'on' : ''}><Icon name="home" size={18} />Trang chủ</Link>
+            {MENU.map(({ ten, icon, paths }) => {
+              const path = paths.find(duocVao);
+              return path && (
+                <Link key={ten} to={path} className={paths.some((p) => `${pathname}/`.startsWith(`${p}/`)) ? 'on' : ''}><Icon name={icon} size={18} />{ten}</Link>
+              );
+            })}
+          </nav>
+          <div className="me">
+            <div className="user-pill">
+              <div className="av">{user.full_name.split(' ').pop()[0]}</div>
+              <div><div className="n">{user.full_name}</div><div className="r">{TEN_NHOM[user.TenNhom] ?? user.TenNhom}</div></div>
+            </div>
+            <button className="icon-btn" title="Đổi mật khẩu" aria-label="Đổi mật khẩu" onClick={() => setDoiMatKhau(true)}><Icon name="key" size={18} /></button>
+            <button className="icon-btn" title="Đăng xuất" aria-label="Đăng xuất" onClick={dangXuat}><Icon name="logout" size={18} /></button>
+          </div>
         </div>
       </header>
       <main><Outlet /></main>

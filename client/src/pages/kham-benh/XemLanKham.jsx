@@ -10,7 +10,7 @@ export default function XemLanKham({ phieu: p, onDong }) {
         Chẩn đoán: <b>{p.TenLoaiBenh}</b>{p.TrieuChung && ` · ${p.TrieuChung}`} · Bác sĩ {p.TenBacSi}
       </p>
       {p.DonThuoc.length === 0 ? <p className="muted">Lần khám này không kê thuốc.</p> : (
-        <div style={{ overflowX: 'auto', border: '1px solid var(--line)' }}>
+        <div className="tbl-wrap">
           <table>
             <thead><tr><th>Thuốc</th><th className="r">Số lượng</th><th>Cách dùng</th></tr></thead>
             <tbody>

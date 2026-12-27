@@ -49,7 +49,7 @@ export default function TraCuu() {
           <Field label="Đến ngày" type="date" max={homNay()} {...o('denNgay')} />
           <Select label="Loại bệnh" chuaChon="Tất cả" options={loaiBenh.map((l) => ({ value: l.MaLoaiBenh, label: l.TenLoaiBenh }))} {...o('loaiBenh')} />
           <Field label="Triệu chứng" placeholder="VD: sốt, ho" {...o('trieuChung')} />
-          <button className="btn p" style={{ height: 46 }}><Icon name="search" />Tìm</button>
+          <button className="btn p" style={{ height: 42 }}><Icon name="search" size={18} />Tìm</button>
         </div>
       </form>
 
