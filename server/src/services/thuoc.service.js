@@ -12,14 +12,15 @@ export const GIA_TOI_DA = 1_000_000_000;
 export const tinhGiaBan = (donGiaNhap, tyLe) => Math.round(donGiaNhap * tyLe);
 
 export async function layTatCa() {
-  const [danhSach, donViTinh, nguongTonThap, soLoaiThuocToiDa, tyLeGiaBan] = await Promise.all([
+  const [danhSach, donViTinh, nguongTonThap, soLoaiThuocToiDa, tyLeGiaBan, hanDungToiThieu] = await Promise.all([
     thuocRepo.layTatCa(),
     danhMucRepo.layDonViTinh(),
     thamSoRepo.laySo('NguongTonThap'),
     thamSoRepo.laySo('SoLoaiThuocToiDa'),
     thamSoRepo.laySo('TyLeGiaBan'),
+    thamSoRepo.laySo('HanDungToiThieu'),
   ]);
-  return { danhSach: danhSach.map((t) => ({ ...t, is_active: Boolean(t.is_active) })), donViTinh, nguongTonThap, soLoaiThuocToiDa, tyLeGiaBan };
+  return { danhSach: danhSach.map((t) => ({ ...t, is_active: Boolean(t.is_active) })), donViTinh, nguongTonThap, soLoaiThuocToiDa, tyLeGiaBan, hanDungToiThieu };
 }
 
 // Kiểm tra phần chung của thêm và sửa. Trả về các lỗi tìm thấy.

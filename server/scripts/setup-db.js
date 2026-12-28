@@ -1,5 +1,5 @@
 // Tạo database, tạo bảng và thêm dữ liệu mẫu. Chạy: npm run db:setup
-// Chạy lại nhiều lần không mất dữ liệu: bảng đã có thì giữ, đã có tài khoản thì không thêm mẫu nữa.
+// Chạy lại nhiều lần không mất dữ liệu: bảng đã có thì giữ (chỉ thêm cột còn thiếu), đã có tài khoản thì không thêm mẫu nữa.
 import { readFile } from 'node:fs/promises';
 import bcrypt from 'bcryptjs';
 import mysql from 'mysql2/promise';
@@ -13,6 +13,7 @@ const MAT_KHAU_MAU = 'phongmach123';
 const THAMSO = {
   SoBenhNhanToiDa: 40, TienKham: 30000, TyLeGiaBan: '1.0', NguongTonThap: 10,
   SoLoaiBenhToiDa: 5, SoLoaiThuocToiDa: 30, SoDonViToiDa: 2, SoCachDungToiDa: 4,
+  HanDungToiThieu: 6,
 };
 const Q = QUYEN;
 const NHOM = {
@@ -72,10 +73,10 @@ const DON_MAU = [
   ['Tiêu chảy, đầy hơi', 5, [[8, 20, 2, 'Mekophar']]],
   ['Khám sức khỏe', 1, []],
 ];
-// Phiếu nhập cũ: số ngày trước và [mã thuốc, số lượng, đơn giá nhập]. Tồn kho ở trên đã gồm các lần nhập này.
+// Phiếu nhập cũ: số ngày trước, nhà cung cấp và [mã thuốc, số lượng, đơn giá nhập, còn hạn bao nhiêu tháng]. Tồn kho ở trên đã gồm các lần nhập này.
 const PHIEU_NHAP_CU = [
-  { cachDay: 34, thuoc: [[1, 500, 1500], [5, 300, 1200], [3, 20, 85000]] },
-  { cachDay: 12, thuoc: [[4, 100, 2800], [7, 200, 1800]] },
+  { cachDay: 34, nhaCungCap: 'Dược Hậu Giang', thuoc: [[1, 500, 1500, 24], [5, 300, 1200, 18], [3, 20, 85000, 12]] },
+  { cachDay: 12, nhaCungCap: 'Pymepharco', thuoc: [[4, 100, 2800, 24], [7, 200, 1800, 36]] },
 ];
 
 const { database, ...ketNoi } = env.db;
@@ -176,12 +177,32 @@ async function themDuLieuMau() {
       await themHoaDon(await themPhieuKham({ maDS, maBacSi: maUser['bacsi.vinh'], trieuChung, loaiBenh, daPhat: true, thuoc }), true);
     }
   }
-  for (const { cachDay, thuoc } of PHIEU_NHAP_CU) {
+  for (const { cachDay, nhaCungCap, thuoc } of PHIEU_NHAP_CU) {
     const maPN = await them('INSERT INTO PHIEUNHAP (NgayNhap) VALUES (CURRENT_DATE - INTERVAL ? DAY)', [cachDay]);
-    for (const [maThuoc, soLuong, donGia] of thuoc) {
-      await them('INSERT INTO CT_PHIEUNHAP VALUES (?, ?, ?, ?)', [maPN, maThuoc, soLuong, donGia]);
+    for (const [maThuoc, soLuong, donGia, conHan] of thuoc) {
+      await them(
+        `INSERT INTO CT_PHIEUNHAP (MaPhieuNhap, MaThuoc, NhaCungCap, SoLuongNhap, DonGiaNhap, HanSuDung)
+         VALUES (?, ?, ?, ?, ?, CURRENT_DATE - INTERVAL ? DAY + INTERVAL ? MONTH)`,
+        [maPN, maThuoc, nhaCungCap, soLuong, donGia, cachDay, conHan],
+      );
     }
   }
+}
+
+// Database tạo từ bản cũ: thêm cột và tham số còn thiếu, giữ nguyên dữ liệu.
+// Phiếu nhập cũ chưa từng ghi hai thông tin này nên để trống.
+async function nangCap() {
+  const [[{ coCot }]] = await db.query(
+    `SELECT COUNT(*) AS coCot FROM information_schema.COLUMNS
+      WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'CT_PHIEUNHAP' AND COLUMN_NAME = 'HanSuDung'`,
+  );
+  if (!coCot) {
+    await db.query(`ALTER TABLE CT_PHIEUNHAP
+      ADD COLUMN NhaCungCap VARCHAR(255) NULL AFTER MaThuoc,
+      ADD COLUMN HanSuDung DATE NULL AFTER DonGiaNhap`);
+    console.log('Đã thêm cột Nhà cung cấp và Hạn sử dụng cho phiếu nhập');
+  }
+  await db.query("INSERT IGNORE INTO THAMSO VALUES ('HanDungToiThieu', ?)", [String(THAMSO.HanDungToiThieu)]);
 }
 
 try {
@@ -193,6 +214,7 @@ try {
 
   const [[{ n }]] = await db.query('SELECT COUNT(*) AS n FROM USERS');
   if (n > 0) {
+    await nangCap();
     console.log('Database đã có dữ liệu, không thêm dữ liệu mẫu.');
   } else {
     await db.beginTransaction();

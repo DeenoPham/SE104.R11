@@ -8,17 +8,19 @@ const CAC_THAM_SO = [
   ['SoBenhNhanToiDa', 'Số bệnh nhân tối đa trong ngày', 'QĐ1', 'người'],
   ['TienKham', 'Tiền khám', 'QĐ4', 'đ'],
   ['TyLeGiaBan', 'Tỷ lệ tính đơn giá bán', 'QĐ4', '× giá nhập'],
-  ['NguongTonThap', 'Ngưỡng cảnh báo tồn thấp', '', 'đơn vị'],
+  ['NguongTonThap', 'Ngưỡng cảnh báo tồn thấp', 'QĐ8', 'đơn vị'],
   ['SoLoaiBenhToiDa', 'Số loại bệnh tối đa', 'QĐ2', 'loại'],
   ['SoLoaiThuocToiDa', 'Số loại thuốc tối đa', 'QĐ2', 'loại'],
   ['SoDonViToiDa', 'Số đơn vị tính tối đa', 'QĐ2', 'đơn vị'],
   ['SoCachDungToiDa', 'Số cách dùng tối đa', 'QĐ2', 'cách'],
+  ['HanDungToiThieu', 'Hạn sử dụng tối thiểu khi nhập', 'QĐ7', 'tháng'],
 ];
 
 // Điều người dùng cần biết trước khi lưu từng thay đổi
 const LUU_Y = {
   TienKham: 'Tiền khám mới áp dụng cho hóa đơn lập từ lúc lưu. Hóa đơn đã lập giữ nguyên.',
   TyLeGiaBan: 'Tỷ lệ mới áp dụng khi thêm thuốc hoặc nhập kho lần sau. Đơn giá bán hiện tại giữ nguyên.',
+  HanDungToiThieu: 'Thời hạn mới áp dụng cho phiếu nhập lập từ lúc lưu. Phiếu nhập đã lưu giữ nguyên.',
 };
 
 export default function ThamSo({ hienTai, onXong }) {

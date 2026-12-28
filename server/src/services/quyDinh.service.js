@@ -1,4 +1,4 @@
-// Thay đổi quy định và các danh mục (QĐ1, QĐ2, QĐ4)
+// Thay đổi quy định và các danh mục (QĐ1, QĐ2, QĐ4, QĐ7, QĐ8)
 import { transaction } from '../config/db.js';
 import { LoiNghiepVu } from '../loi.js';
 import * as danhMucRepo from '../repositories/danhMuc.repo.js';
@@ -37,6 +37,7 @@ const KIEM_TRA = {
   SoLoaiThuocToiDa: [tuMot, 'Nhập số từ 1 đến 1000'],
   SoDonViToiDa: [tuMot, 'Nhập số từ 1 đến 1000'],
   SoCachDungToiDa: [tuMot, 'Nhập số từ 1 đến 1000'],
+  HanDungToiThieu: [(gt) => soNguyen(gt, 0, 120), 'Nhập số tháng từ 0 đến 120'],
 };
 
 // Nhận cả '1,2' và '1.2'

@@ -18,11 +18,11 @@ export default function InThuoc() {
         <>
           <h1>DANH SÁCH THUỐC</h1>
           <table>
-            <thead><tr><th>STT</th><th>Tên thuốc</th><th>Đơn vị tính</th><th>Đơn giá</th><th>Số lượng tồn</th></tr></thead>
+            <thead><tr><th>STT</th><th>Tên thuốc</th><th>Đơn vị tính</th><th>Đơn giá nhập</th><th>Đơn giá bán</th><th>Số lượng tồn</th></tr></thead>
             <tbody>
               {ds.map((t, i) => (
                 <tr key={t.MaThuoc}>
-                  <td className="c">{i + 1}</td><td>{t.TenThuoc}</td><td>{t.TenDVT}</td><td className="r">{tien(t.DonGiaBan)}</td><td className="r">{tien(t.SoLuongTon)}</td>
+                  <td className="c">{i + 1}</td><td>{t.TenThuoc}</td><td>{t.TenDVT}</td><td className="r">{tien(t.DonGiaNhap)}</td><td className="r">{tien(t.DonGiaBan)}</td><td className="r">{tien(t.SoLuongTon)}</td>
                 </tr>
               ))}
             </tbody>

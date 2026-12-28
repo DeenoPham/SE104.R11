@@ -26,7 +26,7 @@ npm run dev
 
 Những lần sau chỉ cần `npm run dev`. Dừng bằng `Ctrl + C`.
 
-`npm run db:setup` chạy lại không mất dữ liệu, nhưng cũng không sửa bảng đã có. Đổi `schema.sql` và muốn làm lại từ đầu thì xóa database `phong_mach` trong MySQL Workbench (mất hết dữ liệu) rồi chạy lại lệnh này.
+`npm run db:setup` chạy lại không mất dữ liệu. Database tạo từ bản cũ sẽ được thêm cột Nhà cung cấp, Hạn sử dụng của phiếu nhập; ngoài ra lệnh không sửa bảng đã có. Đổi `schema.sql` và muốn làm lại từ đầu thì xóa database `phong_mach` trong MySQL Workbench (mất hết dữ liệu) rồi chạy lại lệnh này.
 
 ## Muốn sửa gì thì mở file nào
 
@@ -77,9 +77,9 @@ Nếu màn cần quyền mới thì thêm tên quyền vào cả `server/src/con
 | Tra cứu bệnh nhân, hồ sơ khám | BM3 |
 | Hóa đơn, phát thuốc | BM4, QĐ4 |
 | Báo cáo doanh thu, sử dụng thuốc | BM5.1, BM5.2 |
-| Nhập kho | BM7, QĐ7 (trừ phần hạn sử dụng) |
-| Tra cứu, thêm, sửa thuốc | BM8, QĐ2, QĐ4 |
-| Quy định, danh mục | QĐ1, QĐ2, QĐ4 |
+| Nhập kho | BM7, QĐ7 |
+| Tra cứu, thêm, sửa thuốc | BM8, QĐ2, QĐ4, QĐ8 |
+| Quy định, danh mục | QĐ1, QĐ2, QĐ4, QĐ7, QĐ8 |
 | Tài khoản, nhóm, phân quyền | |
 
-Các phần có trong mô tả đồ án nhưng chưa có bảng hoặc cột ở mục 4.4 nên chưa làm: dịch vụ, số điện thoại bệnh nhân (BM6, QĐ6), nhà cung cấp và hạn sử dụng trên phiếu nhập (BM7, QĐ7), người lập phiếu nhập, ghi nhận bệnh nhân không lấy thuốc (QĐ4).
+Các phần có trong mô tả đồ án nhưng chưa có bảng hoặc cột ở mục 4.4 nên chưa làm: dịch vụ, số điện thoại bệnh nhân (BM6, QĐ6), người lập phiếu nhập, ghi nhận bệnh nhân không lấy thuốc (QĐ4).

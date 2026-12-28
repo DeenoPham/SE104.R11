@@ -341,7 +341,6 @@ tr.mo td{opacity:.58}
 .r{text-align:right}
 .c{text-align:center}
 .num{font-variant-numeric:tabular-nums}
-.code-id{font-family:var(--mono);font-size:12.5px;color:var(--mut);font-variant-numeric:tabular-nums}
 
 /* ===== Nhãn trạng thái (Chip) ===== */
 .chip{
@@ -949,9 +948,7 @@ button.sw:disabled{opacity:.5;cursor:not-allowed}
   border-bottom:1px solid var(--line);
   flex-wrap:wrap;
 }
-.nhap-date{display:flex;align-items:center;gap:8px}
-.nhap-date label{font-size:var(--label);color:var(--mut);font-weight:500;white-space:nowrap}
-.nhap-date .in{width:156px;height:36px;font-size:var(--label)}
+.nhap-dau{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px;align-items:start;padding:16px 20px}
 
 .loc{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr 1.2fr auto;gap:12px;align-items:end}
 .loc.hai{grid-template-columns:2fr 1fr}
@@ -1049,7 +1046,7 @@ tr.check-row.checked td{background:var(--soft)}
 }
 @media (max-width:640px){
   .info-grid{grid-template-columns:auto minmax(0,1fr)}
-  .stats,.tiles,.bn-strip,.hai-o,.ds-quyen,.loc,.loc.hai{grid-template-columns:1fr}
+  .stats,.tiles,.bn-strip,.nhap-dau,.hai-o,.ds-quyen,.loc,.loc.hai{grid-template-columns:1fr}
   .toast{left:16px;right:16px;width:auto}
   .ov{padding:16px}
   .phieu{padding:18px 16px}

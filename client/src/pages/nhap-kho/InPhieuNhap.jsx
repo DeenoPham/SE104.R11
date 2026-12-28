@@ -17,14 +17,17 @@ export default function InPhieuNhap() {
       {p && (
         <>
           <h1>PHIẾU NHẬP THUỐC</h1>
-          <div className="sub">Số: PN-{p.MaPhieuNhap} · Ngày nhập: <b>{hienNgay(p.NgayNhap)}</b></div>
+          <div className="sub">Số: PN-{p.MaPhieuNhap}</div>
+          <div className="kvp">
+            <span>Ngày nhập:</span><b>{hienNgay(p.NgayNhap)}</b><span>Nhà cung cấp:</span><b>{p.NhaCungCap || '—'}</b>
+          </div>
           <table>
-            <thead><tr><th>STT</th><th>Thuốc</th><th>ĐVT</th><th>Số lượng</th><th>Đơn giá nhập</th><th>Thành tiền</th></tr></thead>
+            <thead><tr><th>STT</th><th>Thuốc</th><th>Số lượng</th><th>Đơn giá nhập</th><th>Hạn sử dụng</th><th>Thành tiền</th></tr></thead>
             <tbody>
               {p.ChiTiet.map((c, i) => (
                 <tr key={c.MaThuoc}>
-                  <td className="c">{i + 1}</td><td>{c.TenThuoc}</td><td>{c.TenDVT}</td><td className="r">{tien(c.SoLuongNhap)}</td>
-                  <td className="r">{tien(c.DonGiaNhap)}</td><td className="r">{tien(c.SoLuongNhap * c.DonGiaNhap)}</td>
+                  <td className="c">{i + 1}</td><td>{c.TenThuoc}</td><td className="r">{tien(c.SoLuongNhap)} {c.TenDVT.toLowerCase()}</td>
+                  <td className="r">{tien(c.DonGiaNhap)}</td><td className="c">{c.HanSuDung ? hienNgay(c.HanSuDung) : '—'}</td><td className="r">{tien(c.SoLuongNhap * c.DonGiaNhap)}</td>
                 </tr>
               ))}
               <tr><td colSpan={5} className="r"><b>Tổng tiền</b></td><td className="r"><b>{tien(p.TongTien)}</b></td></tr>

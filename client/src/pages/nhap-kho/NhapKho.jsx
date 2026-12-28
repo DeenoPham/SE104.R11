@@ -2,10 +2,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import Icon from '../../components/Icon.jsx';
 import TimThuoc from '../../components/TimThuoc.jsx';
-import { Empty, MoTa, Note, PageHead, Toast } from '../../components/ui.jsx';
+import { Empty, Field, MoTa, Note, PageHead, Toast } from '../../components/ui.jsx';
 import { api } from '../../lib/api.js';
 import { tien } from '../../lib/chu.js';
-import { hienNgay, homNay } from '../../lib/ngay.js';
+import { congThang, hienNgay, homNay } from '../../lib/ngay.js';
 import XacNhanNhap from './XacNhanNhap.jsx';
 import XemPhieuNhap from './XemPhieuNhap.jsx';
 
@@ -15,7 +15,8 @@ export default function NhapKho() {
   const [kho, setKho] = useState(null);
   const [ganDay, setGanDay] = useState([]);
   const [ngay, setNgay] = useState(homNay);
-  const [ds, setDs] = useState([]); // [{ MaThuoc, SoLuongNhap, DonGiaNhap }]
+  const [nhaCungCap, setNhaCungCap] = useState('');
+  const [ds, setDs] = useState([]); // [{ MaThuoc, SoLuongNhap, DonGiaNhap, HanSuDung }]
   const [loiO, setLoiO] = useState({});
   const [loi, setLoi] = useState('');
   const [hopThoai, setHopThoai] = useState(null); // 'luu' hoặc mã phiếu nhập đang xem
@@ -33,7 +34,7 @@ export default function NhapKho() {
   useEffect(() => { tai(); }, [tai]);
 
   const danhMuc = kho && { ...kho, thuoc: kho.danhSach.filter((t) => t.is_active) };
-  const dongMoi = (t) => ({ MaThuoc: t.MaThuoc, SoLuongNhap: '', DonGiaNhap: t.DonGiaNhap || '' });
+  const dongMoi = (t) => ({ MaThuoc: t.MaThuoc, SoLuongNhap: '', DonGiaNhap: t.DonGiaNhap || '', HanSuDung: '' });
   const dong = ds.map((d) => ({ ...kho.danhSach.find((t) => t.MaThuoc === d.MaThuoc), ...d }));
   const tong = dong.reduce((t, d) => t + (Number(d.SoLuongNhap) || 0) * (Number(d.DonGiaNhap) || 0), 0);
 
@@ -44,8 +45,12 @@ export default function NhapKho() {
 
   function kiemTra() {
     const sai = {};
+    const hanSomNhat = congThang(ngay, kho.hanDungToiThieu);
+    if (!nhaCungCap.trim()) sai.NhaCungCap = 'Vui lòng nhập nhà cung cấp';
     for (const d of ds) {
       for (const o of ['SoLuongNhap', 'DonGiaNhap']) if (!laSoDuong(d[o])) sai[`${o}_${d.MaThuoc}`] = 'Phải lớn hơn 0';
+      if (!d.HanSuDung) sai[`HanSuDung_${d.MaThuoc}`] = 'Chọn hạn sử dụng';
+      else if (d.HanSuDung < hanSomNhat) sai[`HanSuDung_${d.MaThuoc}`] = `Từ ${hienNgay(hanSomNhat)} trở đi`;
     }
     setLoiO(sai);
     const soLoi = Object.keys(sai).length;
@@ -55,8 +60,9 @@ export default function NhapKho() {
 
   async function luu() {
     try {
-      const kq = await api.lapPhieuNhap({ NgayNhap: ngay, ChiTiet: ds });
+      const kq = await api.lapPhieuNhap({ NgayNhap: ngay, NhaCungCap: nhaCungCap, ChiTiet: ds });
       setDs([]);
+      setNhaCungCap('');
       setNgay(homNay());
       setThongBao({ id: kq.MaPhieuNhap, title: `Đã lưu phiếu nhập PN-${kq.MaPhieuNhap}`, message: `${kq.SoLoai} loại thuốc · ${tien(kq.TongTien)} đ. Tồn kho đã được cộng thêm.` });
     } catch (e) {
@@ -75,15 +81,13 @@ export default function NhapKho() {
         <div className="nhap">
           <div className="card">
             <div className="hd">
-              <div><h2>Phiếu nhập mới</h2><div className="hint">Tồn kho tự cộng thêm ngay sau khi lưu</div></div>
-              <div>
-                <div className="nhap-date">
-                  <label htmlFor="ngay-nhap">Ngày nhập</label>
-                  <input id="ngay-nhap" type="date" className={`in num ${loiO.NgayNhap ? 'err' : ''}`} max={homNay()} value={ngay}
-                    onChange={(e) => { if (e.target.value) { setNgay(e.target.value); setLoiO({ ...loiO, NgayNhap: undefined }); } }} />
-                </div>
-                <MoTa error={loiO.NgayNhap} />
-              </div>
+              <div><h2>Phiếu nhập thuốc</h2><div className="hint">Tồn kho tự cộng thêm ngay sau khi lưu</div></div>
+            </div>
+            <div className="nhap-dau">
+              <Field label="Ngày nhập" required type="date" max={homNay()} value={ngay} error={loiO.NgayNhap}
+                onChange={(e) => { if (e.target.value) { setNgay(e.target.value); setLoiO({ ...loiO, NgayNhap: undefined }); } }} />
+              <Field label="Nhà cung cấp" required maxLength={255} autoComplete="off" value={nhaCungCap} error={loiO.NhaCungCap}
+                onChange={(e) => { setNhaCungCap(e.target.value); setLoiO({ ...loiO, NhaCungCap: undefined }); }} />
             </div>
 
             <div className="nhap-bar">
@@ -98,16 +102,16 @@ export default function NhapKho() {
                 <table>
                   <thead>
                     <tr>
-                      <th className="c">#</th><th>Thuốc</th><th>ĐVT</th><th className="r">Tồn hiện tại</th><th>Số lượng nhập</th>
-                      <th>Đơn giá nhập (đ)</th><th className="r">Thành tiền</th><th aria-label="Thao tác" />
+                      <th className="c">STT</th><th>Thuốc</th><th>Số lượng</th><th>Đơn giá nhập (đ)</th>
+                      <th>Hạn sử dụng</th><th className="r">Thành tiền</th><th aria-label="Thao tác" />
                     </tr>
                   </thead>
                   <tbody>
                     {dong.map((d, i) => {
-                      const coLoi = Boolean(loiO[`SoLuongNhap_${d.MaThuoc}`] || loiO[`DonGiaNhap_${d.MaThuoc}`]);
+                      const coLoi = ['SoLuongNhap', 'DonGiaNhap', 'HanSuDung'].some((o) => loiO[`${o}_${d.MaThuoc}`]);
                       return (
                         <tr key={d.MaThuoc} className={coLoi ? 'has-err' : ''}>
-                          <td className="c num muted">{i + 1}</td><td><b>{d.TenThuoc}</b></td><td>{d.TenDVT}</td><td className="r num muted">{tien(d.SoLuongTon)}</td>
+                          <td className="c num muted">{i + 1}</td><td><b>{d.TenThuoc}</b><div className="hint num">{d.TenDVT} · Tồn: {tien(d.SoLuongTon)}</div></td>
                           {[['SoLuongNhap', 'Số lượng', 110], ['DonGiaNhap', 'Đơn giá', 130]].map(([o, nhan, rong]) => (
                             <td key={o}>
                               <input className={`in num r ${loiO[`${o}_${d.MaThuoc}`] ? 'err' : ''}`} style={{ width: rong }} type="number" min={1}
@@ -116,6 +120,12 @@ export default function NhapKho() {
                               <MoTa error={loiO[`${o}_${d.MaThuoc}`]} />
                             </td>
                           ))}
+                          <td>
+                            <input className={`in num ${loiO[`HanSuDung_${d.MaThuoc}`] ? 'err' : ''}`} style={{ width: 148 }} type="date" min={congThang(ngay, kho.hanDungToiThieu)}
+                              aria-label={`Hạn sử dụng ${d.TenThuoc}`} aria-invalid={Boolean(loiO[`HanSuDung_${d.MaThuoc}`])} value={d.HanSuDung}
+                              onChange={(e) => suaO(d.MaThuoc, 'HanSuDung', e.target.value)} />
+                            <MoTa error={loiO[`HanSuDung_${d.MaThuoc}`]} />
+                          </td>
                           <td className="r num"><b>{tien((Number(d.SoLuongNhap) || 0) * (Number(d.DonGiaNhap) || 0))}</b></td>
                           <td>
                             <button type="button" className="btn sm ico" title="Bỏ thuốc này" aria-label={`Bỏ ${d.TenThuoc}`}
@@ -130,9 +140,12 @@ export default function NhapKho() {
             )}
 
             <div className="row" style={{ padding: '16px 20px', borderTop: '1px solid var(--line)', flexWrap: 'wrap', background: 'var(--bg)', borderRadius: '0 0 14px 14px' }}>
-              <span className="hint">Đơn giá bán cập nhật = đơn giá nhập × {tien(kho.tyLeGiaBan)} (QĐ4)</span>
+              <div className="hint">
+                <div>Hạn sử dụng phải sau ngày nhập ít nhất {kho.hanDungToiThieu} tháng (QĐ7)</div>
+                <div>Đơn giá bán cập nhật = đơn giá nhập × {tien(kho.tyLeGiaBan)} (QĐ4)</div>
+              </div>
               <div className="sp" />
-              <div className="r" style={{ marginRight: 12 }}><div className="hint">Tổng tiền nhập</div><div className="num total" style={{ color: 'var(--cta)' }}>{tien(tong)} đ</div></div>
+              <div className="r" style={{ marginRight: 12 }}><div className="hint">Tổng tiền</div><div className="num total" style={{ color: 'var(--cta)' }}>{tien(tong)} đ</div></div>
               <button className="btn p lg" disabled={ds.length === 0} onClick={kiemTra}><Icon name="save" size={18} />Lưu phiếu nhập</button>
             </div>
           </div>
@@ -151,7 +164,7 @@ export default function NhapKho() {
           </div>
         </div>
       )}
-      {hopThoai === 'luu' && <XacNhanNhap dong={dong} ngay={ngay} tong={tong} tyLe={kho.tyLeGiaBan} onDong={() => setHopThoai(null)} onLuu={luu} />}
+      {hopThoai === 'luu' && <XacNhanNhap dong={dong} ngay={ngay} nhaCungCap={nhaCungCap.trim()} tong={tong} tyLe={kho.tyLeGiaBan} onDong={() => setHopThoai(null)} onLuu={luu} />}
       {typeof hopThoai === 'number' && <XemPhieuNhap ma={hopThoai} onDong={() => setHopThoai(null)} />}
       {thongBao && <Toast key={thongBao.id} title={thongBao.title} message={thongBao.message} onClose={() => setThongBao(null)} />}
     </>

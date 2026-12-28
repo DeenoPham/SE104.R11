@@ -12,7 +12,7 @@ export default function XemPhieuNhap({ ma, onDong }) {
   useEffect(() => { api.layPhieuNhap(ma).then(setP).catch((e) => setLoi(e.message)); }, [ma]);
 
   return (
-    <Modal title={`Phiếu nhập PN-${ma}`} sub={p && `Ngày nhập ${hienNgay(p.NgayNhap)} · ${p.SoLoai} loại thuốc`} phai onClose={onDong}
+    <Modal title={`Phiếu nhập PN-${ma}`} sub={p && `${p.SoLoai} loại thuốc`} phai onClose={onDong}
       footer={<>
         <button type="button" className="btn" onClick={onDong}>Đóng</button>
         <Link className="btn p" to={`/nhap-kho/in/${ma}`}><Icon name="printer" />In phiếu nhập</Link>
@@ -20,13 +20,17 @@ export default function XemPhieuNhap({ ma, onDong }) {
       {loi && <Note kind="w">{loi}</Note>}
       {p && (
         <>
+          <div className="info-grid">
+            <div className="info-item ca-hang"><span>Ngày nhập</span><b className="num">{hienNgay(p.NgayNhap)}</b></div>
+            <div className="info-item ca-hang"><span>Nhà cung cấp</span><b>{p.NhaCungCap || '—'}</b></div>
+          </div>
           <div className="tbl-wrap">
             <table>
               <thead><tr><th>Thuốc</th><th className="r">Số lượng</th><th className="r">Đơn giá nhập</th><th className="r">Thành tiền</th></tr></thead>
               <tbody>
                 {p.ChiTiet.map((c) => (
                   <tr key={c.MaThuoc}>
-                    <td><b>{c.TenThuoc}</b></td><td className="r num">{tien(c.SoLuongNhap)} {c.TenDVT.toLowerCase()}</td>
+                    <td><b>{c.TenThuoc}</b><div className="hint num">Hạn sử dụng: {c.HanSuDung ? hienNgay(c.HanSuDung) : '—'}</div></td><td className="r num">{tien(c.SoLuongNhap)} {c.TenDVT.toLowerCase()}</td>
                     <td className="r num">{tien(c.DonGiaNhap)}</td><td className="r num">{tien(c.SoLuongNhap * c.DonGiaNhap)}</td>
                   </tr>
                 ))}

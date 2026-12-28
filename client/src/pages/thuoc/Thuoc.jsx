@@ -67,19 +67,19 @@ export default function Thuoc() {
                 <table>
                   <thead>
                     <tr>
-                      <th>Mã</th><th>Tên thuốc</th><th>ĐVT</th><th className="r">Tồn kho</th><th className="r">Đơn giá nhập</th>
-                      <th className="r">Đơn giá bán</th><th>Tình trạng</th>{duocSua && <th aria-label="Thao tác" />}
+                      <th className="c">STT</th><th>Tên thuốc</th><th>Đơn vị tính</th><th className="r">Đơn giá nhập</th>
+                      <th className="r">Đơn giá bán</th><th className="r">Số lượng tồn</th><th>Tình trạng</th>{duocSua && <th aria-label="Thao tác" />}
                     </tr>
                   </thead>
                   <tbody>
-                    {hienRa.map((t) => {
+                    {hienRa.map((t, i) => {
                       const [kind, nhan] = TINH_TRANG[tinhTrang(t, duLieu.nguongTonThap)];
                       const mauTon = kind === 'b' ? 'var(--err)' : kind === 'warn' ? 'var(--warn)' : undefined;
                       return (
                         <tr key={t.MaThuoc} className={t.is_active ? '' : 'mo'}>
-                          <td className="code-id">T{String(t.MaThuoc).padStart(3, '0')}</td><td><b>{t.TenThuoc}</b></td><td>{t.TenDVT}</td>
-                          <td className="r num"><b style={{ color: mauTon }}>{tien(t.SoLuongTon)}</b></td>
+                          <td className="c num muted">{i + 1}</td><td><b>{t.TenThuoc}</b></td><td>{t.TenDVT}</td>
                           <td className="r num muted">{tien(t.DonGiaNhap)}</td><td className="r num"><b>{tien(t.DonGiaBan)}</b></td>
+                          <td className="r num"><b style={{ color: mauTon }}>{tien(t.SoLuongTon)}</b></td>
                           <td><Chip kind={kind}>{nhan}</Chip></td>
                           {duocSua && (
                             <td className="r">
