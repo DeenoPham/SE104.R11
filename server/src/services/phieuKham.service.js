@@ -82,7 +82,6 @@ export async function lap(maBacSi, duLieu) {
         else if (!Number.isInteger(t.SoLuong) || t.SoLuong <= 0) fields[`SoLuong_${t.MaThuoc}`] = 'Nhập số lượng';
         else if (t.SoLuong > thuoc.SoLuongTon) fields[`SoLuong_${t.MaThuoc}`] = `Chỉ còn ${thuoc.SoLuongTon}`; // QĐ2
         if (!cachDung.some((c) => c.MaCachDung === t.MaCachDung)) fields[`MaCachDung_${t.MaThuoc}`] = 'Chọn cách dùng';
-        if (t.NhaCungCap.length > 255) fields[`NhaCungCap_${t.MaThuoc}`] = 'Tối đa 255 ký tự';
         t.DonGia = thuoc?.DonGiaBan; // luôn lấy giá trong kho, không tin giá từ trình duyệt gửi lên
       }
       const soLoi = Object.keys(fields).length;
@@ -109,7 +108,6 @@ function docDonThuoc(ds) {
     MaThuoc: Number(t?.MaThuoc) || 0,
     SoLuong: Number(t?.SoLuong),
     MaCachDung: Number(t?.MaCachDung) || 0,
-    NhaCungCap: String(t?.NhaCungCap ?? '').trim(),
   }));
   if (new Set(don.map((t) => t.MaThuoc)).size < don.length) {
     throw new LoiNghiepVu(400, 'Có thuốc bị kê hai lần trong đơn.');

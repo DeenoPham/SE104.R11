@@ -99,7 +99,6 @@ CREATE TABLE IF NOT EXISTS CT_DONTHUOC (
   SoLuong     INT NOT NULL,
   MaCachDung  INT NOT NULL,
   DonGia      DECIMAL(12,2) NOT NULL,        -- giá lúc kê, không đổi khi giá thuốc đổi
-  NhaCungCap  VARCHAR(255) NOT NULL,
   PRIMARY KEY (MaPhieuKham, MaThuoc),
   CHECK (SoLuong > 0),
   FOREIGN KEY (MaPhieuKham) REFERENCES PHIEUKHAM(MaPhieuKham) ON DELETE CASCADE,
@@ -139,7 +138,7 @@ CREATE TABLE IF NOT EXISTS BAOCAODOANHTHU (
   MaBCDT       INT AUTO_INCREMENT PRIMARY KEY,
   Thang        INT NOT NULL,
   Nam          INT NOT NULL,
-  TongDoanhThu INT NOT NULL,
+  TongDoanhThu DECIMAL(14,2) NOT NULL,
   UNIQUE (Thang, Nam)                         -- mỗi tháng chỉ có một báo cáo, lập lại thì ghi đè
 );
 
@@ -148,7 +147,7 @@ CREATE TABLE IF NOT EXISTS CT_BAOCAODOANHTHU (
   Ngay       DATE NOT NULL,
   SoBenhNhan INT NOT NULL,
   DoanhThu   DECIMAL(14,2) NOT NULL,
-  TyLe       DECIMAL(7,4) NOT NULL,
+  TyLe       DECIMAL(5,2) NOT NULL,
   PRIMARY KEY (MaBCDT, Ngay),
   FOREIGN KEY (MaBCDT) REFERENCES BAOCAODOANHTHU(MaBCDT)
 );

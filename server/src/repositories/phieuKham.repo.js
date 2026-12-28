@@ -21,9 +21,8 @@ export async function them({ MaDSKham, MaBacSi, TrieuChung, MaLoaiBenh }, conn) 
 
 export async function themThuoc(maPhieuKham, t, conn) {
   await conn.execute(
-    `INSERT INTO CT_DONTHUOC (MaPhieuKham, MaThuoc, SoLuong, MaCachDung, DonGia, NhaCungCap)
-     VALUES (?, ?, ?, ?, ?, ?)`,
-    [maPhieuKham, t.MaThuoc, t.SoLuong, t.MaCachDung, t.DonGia, t.NhaCungCap],
+    'INSERT INTO CT_DONTHUOC (MaPhieuKham, MaThuoc, SoLuong, MaCachDung, DonGia) VALUES (?, ?, ?, ?, ?)',
+    [maPhieuKham, t.MaThuoc, t.SoLuong, t.MaCachDung, t.DonGia],
   );
 }
 

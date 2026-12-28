@@ -26,7 +26,7 @@ npm run dev
 
 Những lần sau chỉ cần `npm run dev`. Dừng bằng `Ctrl + C`.
 
-`npm run db:setup` chạy lại không mất dữ liệu. Database tạo từ bản cũ sẽ được thêm cột Nhà cung cấp, Hạn sử dụng của phiếu nhập; ngoài ra lệnh không sửa bảng đã có. Đổi `schema.sql` và muốn làm lại từ đầu thì xóa database `phong_mach` trong MySQL Workbench (mất hết dữ liệu) rồi chạy lại lệnh này.
+`npm run db:setup` chạy lại không mất dữ liệu. Database tạo từ bản cũ sẽ được sửa cột cho giống `schema.sql` (thêm Nhà cung cấp, Hạn sử dụng vào phiếu nhập; bỏ Nhà cung cấp khỏi đơn thuốc). Đổi `schema.sql` và muốn làm lại từ đầu thì xóa database `phong_mach` trong MySQL Workbench (mất hết dữ liệu) rồi chạy lại lệnh này.
 
 ## Muốn sửa gì thì mở file nào
 

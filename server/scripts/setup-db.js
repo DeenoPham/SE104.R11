@@ -52,12 +52,12 @@ const BENHNHAN = [
   ['Nguyễn Văn Bình', 'Nam', 1979, '5 Pasteur, Q.3, TP.HCM', null],
   ['Nguyễn Văn Tài', 'Nam', 2003, '9 Hậu Giang, Q.6, TP.HCM', null],
 ];
-// Các lần khám trước đây, để thử phần lịch sử và kê lại đơn. Thuốc: [mã thuốc, số lượng, mã cách dùng, nhà cung cấp]
+// Các lần khám trước đây, để thử phần lịch sử và kê lại đơn. Thuốc: [mã thuốc, số lượng, mã cách dùng]
 const LAN_KHAM_CU = [
   { benhNhan: 'Bùi Thanh Hương', cachDay: 195, trieuChung: 'Sốt, sổ mũi', loaiBenh: 1,
-    thuoc: [[1, 10, 4, 'Dược Hậu Giang'], [5, 10, 1, 'Traphaco']] },
+    thuoc: [[1, 10, 4], [5, 10, 1]] },
   { benhNhan: 'Bùi Thanh Hương', cachDay: 57, trieuChung: 'Đau rát họng', loaiBenh: 2,
-    thuoc: [[1, 10, 4, 'Dược Hậu Giang'], [2, 14, 1, 'Domesco'], [5, 10, 1, 'Traphaco']] },
+    thuoc: [[1, 10, 4], [2, 14, 1], [5, 10, 1]] },
 ];
 
 // Bệnh nhân khám rải rác trong tháng trước, để màn Báo cáo tháng có số liệu
@@ -66,11 +66,11 @@ const BENH_NHAN_THANG_TRUOC = [
   ['Đinh Quốc Hùng', 'Nam', 1965], ['Trương Ngọc Khuê', 'Nữ', 2008], ['Cao Minh Long', 'Nam', 1987], ['Tạ Bích Ngân', 'Nữ', 1976],
 ];
 const DON_MAU = [
-  ['Sốt, ho', 1, [[1, 10, 4, 'Dược Hậu Giang'], [5, 10, 1, 'Traphaco']]],
-  ['Đau rát họng', 2, [[2, 14, 1, 'Domesco'], [1, 6, 4, 'Dược Hậu Giang']]],
-  ['Đau thượng vị sau ăn', 3, [[4, 14, 2, 'Stada']]],
-  ['Chóng mặt, nhức đầu', 4, [[7, 30, 1, 'Pymepharco']]],
-  ['Tiêu chảy, đầy hơi', 5, [[8, 20, 2, 'Mekophar']]],
+  ['Sốt, ho', 1, [[1, 10, 4], [5, 10, 1]]],
+  ['Đau rát họng', 2, [[2, 14, 1], [1, 6, 4]]],
+  ['Đau thượng vị sau ăn', 3, [[4, 14, 2]]],
+  ['Chóng mặt, nhức đầu', 4, [[7, 30, 1]]],
+  ['Tiêu chảy, đầy hơi', 5, [[8, 20, 2]]],
   ['Khám sức khỏe', 1, []],
 ];
 // Phiếu nhập cũ: số ngày trước, nhà cung cấp và [mã thuốc, số lượng, đơn giá nhập, còn hạn bao nhiêu tháng]. Tồn kho ở trên đã gồm các lần nhập này.
@@ -93,11 +93,11 @@ async function themPhieuKham({ maDS, maBacSi, trieuChung, loaiBenh, daPhat, thuo
     'INSERT INTO PHIEUKHAM (MaDSKham, MaBacSi, TrieuChung, MaLoaiBenh, DaPhatThuoc) VALUES (?, ?, ?, ?, ?)',
     [maDS, maBacSi, trieuChung, loaiBenh, daPhat],
   );
-  for (const [maThuoc, soLuong, maCachDung, nhaCungCap] of thuoc) {
+  for (const [maThuoc, soLuong, maCachDung] of thuoc) {
     const gia = THUOC[maThuoc - 1][3] * Number(THAMSO.TyLeGiaBan);
     await them(
-      'INSERT INTO CT_DONTHUOC (MaPhieuKham, MaThuoc, SoLuong, MaCachDung, DonGia, NhaCungCap) VALUES (?, ?, ?, ?, ?, ?)',
-      [maPK, maThuoc, soLuong, maCachDung, gia, nhaCungCap],
+      'INSERT INTO CT_DONTHUOC (MaPhieuKham, MaThuoc, SoLuong, MaCachDung, DonGia) VALUES (?, ?, ?, ?, ?)',
+      [maPK, maThuoc, soLuong, maCachDung, gia],
     );
   }
   return maPK;
@@ -151,7 +151,7 @@ async function themDuLieuMau() {
     const daTra = trangThai === 'da_thanh_toan';
     const maPK = await themPhieuKham({
       maDS, maBacSi: maUser['bacsi.vinh'], trieuChung: 'Sốt nhẹ, ho', loaiBenh: 1, daPhat: daTra,
-      thuoc: [[1, 10, 1, 'Dược Hậu Giang']],
+      thuoc: [[1, 10, 1]],
     });
     await themHoaDon(maPK, daTra);
   }
@@ -189,19 +189,41 @@ async function themDuLieuMau() {
   }
 }
 
-// Database tạo từ bản cũ: thêm cột và tham số còn thiếu, giữ nguyên dữ liệu.
-// Phiếu nhập cũ chưa từng ghi hai thông tin này nên để trống.
+// Database tạo từ bản cũ: sửa các cột cho giống schema.sql, giữ nguyên dữ liệu còn lại
 async function nangCap() {
-  const [[{ coCot }]] = await db.query(
-    `SELECT COUNT(*) AS coCot FROM information_schema.COLUMNS
-      WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'CT_PHIEUNHAP' AND COLUMN_NAME = 'HanSuDung'`,
-  );
-  if (!coCot) {
+  const [cot] = await db.query('SELECT TABLE_NAME AS bang, COLUMN_NAME AS cot FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE()');
+  const coCot = (bang, ten) => cot.some((c) => c.bang.toUpperCase() === bang && c.cot === ten);
+
+  if (!coCot('CT_PHIEUNHAP', 'HanSuDung')) {
     await db.query(`ALTER TABLE CT_PHIEUNHAP
       ADD COLUMN NhaCungCap VARCHAR(255) NULL AFTER MaThuoc,
       ADD COLUMN HanSuDung DATE NULL AFTER DonGiaNhap`);
     console.log('Đã thêm cột Nhà cung cấp và Hạn sử dụng cho phiếu nhập');
   }
+  // Phiếu nhập mẫu của bản cũ chưa có hai thông tin này
+  for (const { nhaCungCap, thuoc } of PHIEU_NHAP_CU) {
+    for (const [maThuoc, soLuong, donGia, conHan] of thuoc) {
+      await db.execute(
+        `UPDATE CT_PHIEUNHAP c JOIN PHIEUNHAP n ON n.MaPhieuNhap = c.MaPhieuNhap
+            SET c.NhaCungCap = COALESCE(c.NhaCungCap, ?), c.HanSuDung = COALESCE(c.HanSuDung, n.NgayNhap + INTERVAL ? MONTH)
+          WHERE c.MaThuoc = ? AND c.SoLuongNhap = ? AND c.DonGiaNhap = ?`,
+        [nhaCungCap, conHan, maThuoc, soLuong, donGia],
+      );
+    }
+  }
+  const [[{ trong }]] = await db.query('SELECT COUNT(*) AS trong FROM CT_PHIEUNHAP WHERE NhaCungCap IS NULL OR HanSuDung IS NULL');
+  if (trong) {
+    console.log(`Còn ${trong} dòng phiếu nhập cũ thiếu nhà cung cấp hoặc hạn sử dụng. Điền xong thì chạy lại lệnh này.`);
+  } else {
+    await db.query('ALTER TABLE CT_PHIEUNHAP MODIFY NhaCungCap VARCHAR(255) NOT NULL, MODIFY HanSuDung DATE NOT NULL');
+  }
+
+  if (coCot('CT_DONTHUOC', 'NhaCungCap')) {
+    await db.query('ALTER TABLE CT_DONTHUOC DROP COLUMN NhaCungCap');
+    console.log('Đã bỏ cột Nhà cung cấp khỏi đơn thuốc');
+  }
+  await db.query('ALTER TABLE BAOCAODOANHTHU MODIFY TongDoanhThu DECIMAL(14,2) NOT NULL');
+  await db.query('ALTER TABLE CT_BAOCAODOANHTHU MODIFY TyLe DECIMAL(5,2) NOT NULL');
   await db.query("INSERT IGNORE INTO THAMSO VALUES ('HanDungToiThieu', ?)", [String(THAMSO.HanDungToiThieu)]);
 }
 

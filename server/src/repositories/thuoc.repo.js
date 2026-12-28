@@ -1,12 +1,9 @@
 import { pool } from '../config/db.js';
 
-// Thuốc còn sử dụng. NhaCungCap: lấy theo lần kê gần nhất của thuốc đó để bác sĩ khỏi nhập lại.
+// Thuốc còn sử dụng
 export async function layDangDung() {
   const [rows] = await pool.execute(
-    `SELECT t.MaThuoc, t.TenThuoc, v.TenDVT, t.SoLuongTon, t.DonGiaBan,
-            COALESCE((SELECT c.NhaCungCap FROM CT_DONTHUOC c
-                       WHERE c.MaThuoc = t.MaThuoc AND c.NhaCungCap <> ''
-                       ORDER BY c.MaPhieuKham DESC LIMIT 1), '') AS NhaCungCap
+    `SELECT t.MaThuoc, t.TenThuoc, v.TenDVT, t.SoLuongTon, t.DonGiaBan
        FROM THUOC t JOIN DONVITINH v ON v.MaDVT = t.MaDVT
       WHERE t.is_active
       ORDER BY t.TenThuoc`,
