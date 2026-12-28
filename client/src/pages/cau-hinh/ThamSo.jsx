@@ -94,7 +94,7 @@ export default function ThamSo({ hienTai, onXong }) {
             <button type="button" className="btn" onClick={() => setXacNhan(false)}>Quay lại</button>
             <button type="button" className="btn p" disabled={dangGui} onClick={luu}><Icon name="save" />Lưu thay đổi</button>
           </>}>
-          <div style={{ border: '1px solid var(--line)' }}>
+          <div className="tbl-wrap">
             <table>
               <thead><tr><th>Quy định</th><th className="r">Hiện tại</th><th className="r">Giá trị mới</th></tr></thead>
               <tbody>

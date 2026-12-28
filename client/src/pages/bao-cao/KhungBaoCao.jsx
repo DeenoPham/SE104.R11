@@ -44,14 +44,14 @@ export default function KhungBaoCao({ loai, children }) {
 
   return (
     <>
-      <PageHead title="Báo cáo tháng" sub="Tính từ các hóa đơn đã thanh toán, theo ngày khám">
-        <select className="in" style={{ width: 130 }} aria-label="Tháng" value={thang} onChange={(e) => doi({ thang: e.target.value })}>
+      <PageHead title="Báo cáo tháng" sub="Tổng hợp từ các hóa đơn đã thanh toán theo ngày khám">
+        <select className="in" style={{ width: 132, height: 40 }} aria-label="Tháng" value={thang} onChange={(e) => doi({ thang: e.target.value })}>
           {Array.from({ length: 12 }, (_, i) => <option key={i} value={i + 1}>Tháng {i + 1}</option>)}
         </select>
-        <select className="in" style={{ width: 100 }} aria-label="Năm" value={nam} onChange={(e) => doi({ nam: e.target.value })}>
+        <select className="in" style={{ width: 104, height: 40 }} aria-label="Năm" value={nam} onChange={(e) => doi({ nam: e.target.value })}>
           {cacNam.map((n) => <option key={n}>{n}</option>)}
         </select>
-        {bc?.daLap && <Link className="btn" to={`/bao-cao/in${duoi}&loai=${loai}`}><Icon name="printer" />In</Link>}
+        {bc?.daLap && <Link className="btn" to={`/bao-cao/in${duoi}&loai=${loai}`}><Icon name="printer" size={18} />In báo cáo</Link>}
       </PageHead>
       <Tabs ds={TAB_BAO_CAO} duoi={duoi} />
       {loi && <div style={{ marginBottom: 18 }}><Note kind="w">{loi}</Note></div>}
@@ -59,12 +59,12 @@ export default function KhungBaoCao({ loai, children }) {
       {bc && !bc.daLap && (
         <div className="card">
           <Empty icon="chart" title={`Chưa lập báo cáo tháng ${thang}/${nam}`}>
-            {tuongLai ? <p>Chưa đến tháng này.</p> : !bc.coHoaDon ? <p>Tháng này chưa có hóa đơn nào được thanh toán.</p> : (
+            {tuongLai ? <p>Chưa đến kỳ báo cáo của tháng này.</p> : !bc.coHoaDon ? <p>Tháng này chưa có hóa đơn nào được thanh toán.</p> : (
               <>
                 {nam === namNay && thang === thangNay && (
-                  <p>Tháng này chưa kết thúc: nếu lập bây giờ, số liệu chỉ tính đến {hienNgay(homNay())} và có thể lập lại sau.</p>
+                  <p>Tháng này chưa kết thúc: nếu lập bây giờ, số liệu tính đến {hienNgay(homNay())} và có thể cập nhật lại sau.</p>
                 )}
-                <button className="btn p lg" style={{ marginTop: 14 }} disabled={dangLap} onClick={lap}><Icon name="chart" />Lập báo cáo tháng {thang}/{nam}</button>
+                <button className="btn p lg" style={{ marginTop: 14 }} disabled={dangLap} onClick={lap}><Icon name="chart" size={18} />Lập báo cáo tháng {thang}/{nam}</button>
               </>
             )}
           </Empty>
@@ -72,11 +72,23 @@ export default function KhungBaoCao({ loai, children }) {
       )}
       {bc?.daLap && (
         <>
-          <div className="row" style={{ margin: '-8px 0 18px', flexWrap: 'wrap' }}>
-            {bc.canLapLai
-              ? <><Chip kind="b">Số liệu đã cũ</Chip><span>Có hóa đơn được thu sau khi lập báo cáo. Bấm Lập lại để cập nhật.</span></>
-              : <Chip kind="ok">Đã lập báo cáo</Chip>}
-            <button className={`btn sm ${bc.canLapLai ? 'p' : ''}`} disabled={dangLap} onClick={lap}><Icon name="refresh" size={16} />Lập lại</button>
+          <div className="report-bar">
+            <div className="row" style={{ flexWrap: 'wrap', gap: 10 }}>
+              {bc.canLapLai ? (
+                <>
+                  <Chip kind="warn">Số liệu cần cập nhật</Chip>
+                  <span style={{ fontSize: 'var(--label)' }}>Có hóa đơn mới thu sau thời điểm lập báo cáo. Bấm Lập lại để đồng bộ.</span>
+                </>
+              ) : (
+                <>
+                  <Chip kind="ok">Báo cáo đã đồng bộ</Chip>
+                  <span className="muted" style={{ fontSize: 'var(--label)' }}>Kỳ báo cáo tháng {thang}/{nam} khớp với toàn bộ hóa đơn đã thu</span>
+                </>
+              )}
+            </div>
+            <button className={`btn sm ${bc.canLapLai ? 'p' : ''}`} disabled={dangLap} onClick={lap}>
+              <Icon name="refresh" size={15} />{dangLap ? 'Đang lập…' : 'Lập lại'}
+            </button>
           </div>
           {children(bc)}
         </>

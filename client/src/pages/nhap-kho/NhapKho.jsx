@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Icon from '../../components/Icon.jsx';
 import TimThuoc from '../../components/TimThuoc.jsx';
-import { Empty, Field, MoTa, Note, PageHead, Toast } from '../../components/ui.jsx';
+import { Empty, MoTa, Note, PageHead, Toast } from '../../components/ui.jsx';
 import { api } from '../../lib/api.js';
 import { tien } from '../../lib/chu.js';
 import { hienNgay, homNay } from '../../lib/ngay.js';
@@ -16,7 +16,7 @@ export default function NhapKho() {
   const [ganDay, setGanDay] = useState([]);
   const [ngay, setNgay] = useState(homNay);
   const [ds, setDs] = useState([]); // [{ MaThuoc, SoLuongNhap, DonGiaNhap }]
-  const [loiO, setLoiO] = useState({}); // lỗi từng ô, ví dụ { SoLuongNhap_3: 'Phải lớn hơn 0' }
+  const [loiO, setLoiO] = useState({});
   const [loi, setLoi] = useState('');
   const [hopThoai, setHopThoai] = useState(null); // 'luu' hoặc mã phiếu nhập đang xem
   const [thongBao, setThongBao] = useState(null);
@@ -34,7 +34,6 @@ export default function NhapKho() {
 
   const danhMuc = kho && { ...kho, thuoc: kho.danhSach.filter((t) => t.is_active) };
   const dongMoi = (t) => ({ MaThuoc: t.MaThuoc, SoLuongNhap: '', DonGiaNhap: t.DonGiaNhap || '' });
-  // Ghép thông tin thuốc vào từng dòng để hiển thị
   const dong = ds.map((d) => ({ ...kho.danhSach.find((t) => t.MaThuoc === d.MaThuoc), ...d }));
   const tong = dong.reduce((t, d) => t + (Number(d.SoLuongNhap) || 0) * (Number(d.DonGiaNhap) || 0), 0);
 
@@ -70,63 +69,76 @@ export default function NhapKho() {
 
   return (
     <>
-      <PageHead title="Nhập kho" sub="Lập phiếu nhập thuốc vào kho" />
-      {loi && <div style={{ marginBottom: 22 }}><Note kind="w">{loi}</Note></div>}
+      <PageHead title="Nhập kho" sub="Lập phiếu nhập thuốc bổ sung vào kho" />
+      {loi && <div style={{ marginBottom: 20 }}><Note kind="w">{loi}</Note></div>}
       {kho && (
         <div className="nhap">
           <div className="card">
             <div className="hd">
-              <div><h2>Phiếu nhập mới</h2><div className="hint">Tồn kho tự cộng thêm khi lưu</div></div>
-              <Field label="Ngày nhập" type="date" max={homNay()} value={ngay} error={loiO.NgayNhap}
-                onChange={(e) => { if (e.target.value) { setNgay(e.target.value); setLoiO({ ...loiO, NgayNhap: undefined }); } }} />
+              <div><h2>Phiếu nhập mới</h2><div className="hint">Tồn kho tự cộng thêm ngay sau khi lưu</div></div>
+              <div>
+                <div className="nhap-date">
+                  <label htmlFor="ngay-nhap">Ngày nhập</label>
+                  <input id="ngay-nhap" type="date" className={`in num ${loiO.NgayNhap ? 'err' : ''}`} max={homNay()} value={ngay}
+                    onChange={(e) => { if (e.target.value) { setNgay(e.target.value); setLoiO({ ...loiO, NgayNhap: undefined }); } }} />
+                </div>
+                <MoTa error={loiO.NgayNhap} />
+              </div>
             </div>
+
+            <div className="nhap-bar">
+              <TimThuoc danhMuc={danhMuc} don={ds} nhapKho onThem={(t) => setDs([...ds, dongMoi(t)])} />
+              {ds.length > 0 && <span className="hint num">Đã chọn {ds.length} loại thuốc</span>}
+            </div>
+
             {ds.length === 0 ? (
-              <Empty icon="box" title="Phiếu nhập đang trống">Gõ tên thuốc cần nhập ở ô bên dưới để thêm.</Empty>
+              <Empty icon="box" title="Phiếu nhập đang trống">Gõ tên thuốc ở ô tìm kiếm phía trên để thêm vào phiếu nhập.</Empty>
             ) : (
               <div className="don" style={{ borderTop: 0 }}>
                 <table>
                   <thead>
                     <tr>
                       <th className="c">#</th><th>Thuốc</th><th>ĐVT</th><th className="r">Tồn hiện tại</th><th>Số lượng nhập</th>
-                      <th>Đơn giá nhập</th><th className="r">Thành tiền</th><th aria-label="Thao tác" />
+                      <th>Đơn giá nhập (đ)</th><th className="r">Thành tiền</th><th aria-label="Thao tác" />
                     </tr>
                   </thead>
                   <tbody>
-                    {dong.map((d, i) => (
-                      <tr key={d.MaThuoc}>
-                        <td className="c num">{i + 1}</td><td><b>{d.TenThuoc}</b></td><td>{d.TenDVT}</td><td className="r num muted">{tien(d.SoLuongTon)}</td>
-                        {[['SoLuongNhap', 'Số lượng', 110], ['DonGiaNhap', 'Đơn giá', 130]].map(([o, nhan, rong]) => (
-                          <td key={o}>
-                            <input className={`in num r ${loiO[`${o}_${d.MaThuoc}`] ? 'err' : ''}`} style={{ width: rong }} type="number" min={1}
-                              aria-label={`${nhan} ${d.TenThuoc}`} aria-invalid={Boolean(loiO[`${o}_${d.MaThuoc}`])} value={d[o]}
-                              onChange={(e) => suaO(d.MaThuoc, o, e.target.value)} onWheel={(e) => e.currentTarget.blur()} />
-                            <MoTa error={loiO[`${o}_${d.MaThuoc}`]} />
+                    {dong.map((d, i) => {
+                      const coLoi = Boolean(loiO[`SoLuongNhap_${d.MaThuoc}`] || loiO[`DonGiaNhap_${d.MaThuoc}`]);
+                      return (
+                        <tr key={d.MaThuoc} className={coLoi ? 'has-err' : ''}>
+                          <td className="c num muted">{i + 1}</td><td><b>{d.TenThuoc}</b></td><td>{d.TenDVT}</td><td className="r num muted">{tien(d.SoLuongTon)}</td>
+                          {[['SoLuongNhap', 'Số lượng', 110], ['DonGiaNhap', 'Đơn giá', 130]].map(([o, nhan, rong]) => (
+                            <td key={o}>
+                              <input className={`in num r ${loiO[`${o}_${d.MaThuoc}`] ? 'err' : ''}`} style={{ width: rong }} type="number" min={1}
+                                aria-label={`${nhan} ${d.TenThuoc}`} aria-invalid={Boolean(loiO[`${o}_${d.MaThuoc}`])} value={d[o]}
+                                onChange={(e) => suaO(d.MaThuoc, o, e.target.value)} onWheel={(e) => e.currentTarget.blur()} />
+                              <MoTa error={loiO[`${o}_${d.MaThuoc}`]} />
+                            </td>
+                          ))}
+                          <td className="r num"><b>{tien((Number(d.SoLuongNhap) || 0) * (Number(d.DonGiaNhap) || 0))}</b></td>
+                          <td>
+                            <button type="button" className="btn sm ico" title="Bỏ thuốc này" aria-label={`Bỏ ${d.TenThuoc}`}
+                              onClick={() => setDs(ds.filter((x) => x.MaThuoc !== d.MaThuoc))}><Icon name="trash" size={16} /></button>
                           </td>
-                        ))}
-                        <td className="r num"><b>{tien((Number(d.SoLuongNhap) || 0) * (Number(d.DonGiaNhap) || 0))}</b></td>
-                        <td>
-                          <button type="button" className="btn sm ico" title="Bỏ thuốc này" aria-label={`Bỏ ${d.TenThuoc}`}
-                            onClick={() => setDs(ds.filter((x) => x.MaThuoc !== d.MaThuoc))}><Icon name="trash" size={16} /></button>
-                        </td>
-                      </tr>
-                    ))}
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
             )}
-            <div className="row" style={{ padding: '14px 22px', flexWrap: 'wrap' }}>
-              <TimThuoc danhMuc={danhMuc} don={ds} nhapKho onThem={(t) => setDs([...ds, dongMoi(t)])} />
-            </div>
-            <div className="row" style={{ padding: '18px 22px', borderTop: '1px solid var(--line)', flexWrap: 'wrap' }}>
-              <span className="hint">Đơn giá bán sẽ cập nhật = đơn giá nhập × {tien(kho.tyLeGiaBan)} (QĐ4)</span>
+
+            <div className="row" style={{ padding: '16px 20px', borderTop: '1px solid var(--line)', flexWrap: 'wrap', background: 'var(--bg)', borderRadius: '0 0 14px 14px' }}>
+              <span className="hint">Đơn giá bán cập nhật = đơn giá nhập × {tien(kho.tyLeGiaBan)} (QĐ4)</span>
               <div className="sp" />
-              <div className="r" style={{ marginRight: 12 }}><div className="hint">Tổng tiền nhập</div><div className="num total">{tien(tong)} đ</div></div>
-              <button className="btn p lg" disabled={ds.length === 0} onClick={kiemTra}><Icon name="save" />Lưu phiếu nhập</button>
+              <div className="r" style={{ marginRight: 12 }}><div className="hint">Tổng tiền nhập</div><div className="num total" style={{ color: 'var(--cta)' }}>{tien(tong)} đ</div></div>
+              <button className="btn p lg" disabled={ds.length === 0} onClick={kiemTra}><Icon name="save" size={18} />Lưu phiếu nhập</button>
             </div>
           </div>
 
           <div className="card" style={{ overflow: 'hidden' }}>
-            <div className="hd"><h2>Phiếu nhập gần đây</h2></div>
+            <div className="hd"><h2>Phiếu nhập gần đây</h2>{ganDay.length > 0 && <span className="chip n">{ganDay.length}</span>}</div>
             {ganDay.length === 0 && <div className="bd hint c">Chưa có phiếu nhập nào</div>}
             <div className="side-list">
               {ganDay.map((p) => (

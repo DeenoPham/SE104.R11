@@ -19,15 +19,17 @@ export default function ChiTietHoaDon({ hoaDon: h, onIn, onThu, onPhat }) {
           </div>
         </div>
         <h2 className="ttl" style={{ margin: '16px 0 20px' }}>HÓA ĐƠN THANH TOÁN</h2>
-        <dl className="kv" style={{ gridTemplateColumns: 'repeat(2, auto 1fr)', marginBottom: 18 }}>
-          <dt>Họ tên</dt><dd>{h.HoTen}</dd><dt>Ngày khám</dt><dd>{hienNgay(h.NgayKham)}</dd>
-          <dt>Loại bệnh</dt><dd>{h.TenLoaiBenh}</dd><dt>Người lập</dt><dd>{h.TenNguoiLap ?? '—'}</dd>
-        </dl>
+        <div className="info-grid">
+          <div className="info-item"><span>Họ và tên</span><b>{h.HoTen}</b></div>
+          <div className="info-item"><span>Ngày khám</span><b className="num">{hienNgay(h.NgayKham)}</b></div>
+          <div className="info-item"><span>Chẩn đoán</span><b>{h.TenLoaiBenh}</b></div>
+          <div className="info-item"><span>Người lập</span><b>{h.TenNguoiLap ?? '—'}</b></div>
+        </div>
 
         {!coThuoc ? (
           <Note>Bác sĩ không kê thuốc cho lượt khám này nên không có tiền thuốc (QĐ4).</Note>
         ) : (
-          <div style={{ overflowX: 'auto', border: '1px solid var(--line)' }}>
+          <div className="tbl-wrap">
             <table>
               <thead><tr><th>Thuốc</th><th>Cách dùng</th><th className="r">Số lượng</th><th className="r">Đơn giá</th><th className="r">Thành tiền</th></tr></thead>
               <tbody>

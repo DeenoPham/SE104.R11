@@ -34,12 +34,20 @@ export default function DonThuoc({ danhMuc, don, loi, onSua }) {
             // Báo vượt tồn ngay khi đang gõ, không đợi bấm Lưu (QĐ2)
             const loiSoLuong = Number(d.SoLuong) > ton ? `Chỉ còn ${ton}` : loi[`SoLuong_${d.MaThuoc}`];
             const loiCachDung = loi[`MaCachDung_${d.MaThuoc}`];
+            const coLoi = Boolean(loiSoLuong || loiCachDung);
             return (
-              <tr key={d.MaThuoc}>
-                <td className="c num">{i + 1}</td>
+              <tr key={d.MaThuoc} className={coLoi ? 'has-err' : ''}>
+                <td className="c num muted">{i + 1}</td>
                 <td>
                   <b>{ten}</b>
-                  <div className="hint">Tồn: {ton}{ton <= danhMuc.nguongTonThap && <span style={{ color: 'var(--err)' }}> · sắp hết</span>}</div>
+                  <div className="hint">
+                    Tồn: <span className="num">{ton}</span>
+                    {ton <= danhMuc.nguongTonThap && (
+                      <span style={{ color: ton === 0 ? 'var(--err)' : 'var(--warn)', fontWeight: 500 }}>
+                        {ton === 0 ? ' · hết hàng' : ' · sắp hết'}
+                      </span>
+                    )}
+                  </div>
                 </td>
                 <td>{t?.TenDVT}</td>
                 <td>

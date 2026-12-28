@@ -20,7 +20,7 @@ export default function XemPhieuNhap({ ma, onDong }) {
       {loi && <Note kind="w">{loi}</Note>}
       {p && (
         <>
-          <div style={{ overflowX: 'auto', border: '1px solid var(--line)' }}>
+          <div className="tbl-wrap">
             <table>
               <thead><tr><th>Thuốc</th><th className="r">Số lượng</th><th className="r">Đơn giá nhập</th><th className="r">Thành tiền</th></tr></thead>
               <tbody>

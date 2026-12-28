@@ -37,7 +37,7 @@ export default function TimBenhNhan({ ngay, onChon }) {
         onKeyDown={(e) => e.key === 'Enter' && e.preventDefault()}
         hint="Nếu không có, điền thông tin bên dưới để tạo hồ sơ mới." />
       {ketQua && (
-        <div className="dd" style={{ top: 82 }}>
+        <div className="dd" style={{ top: 74 }}>
           {ketQua.map((b) => (
             <button key={b.MaBenhNhan} type="button" disabled={b.DaCoTrongNgay} onClick={() => chon(b)}>
               <div className="av" style={{ width: 36, height: 36, fontSize: 14 }}>{b.HoTen.split(' ').pop()[0]}</div>

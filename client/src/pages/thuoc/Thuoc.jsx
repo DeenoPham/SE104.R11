@@ -74,10 +74,11 @@ export default function Thuoc() {
                   <tbody>
                     {hienRa.map((t) => {
                       const [kind, nhan] = TINH_TRANG[tinhTrang(t, duLieu.nguongTonThap)];
+                      const mauTon = kind === 'b' ? 'var(--err)' : kind === 'warn' ? 'var(--warn)' : undefined;
                       return (
                         <tr key={t.MaThuoc} className={t.is_active ? '' : 'mo'}>
-                          <td className="muted num">T{String(t.MaThuoc).padStart(3, '0')}</td><td><b>{t.TenThuoc}</b></td><td>{t.TenDVT}</td>
-                          <td className="r num"><b style={{ color: kind === 'b' ? 'var(--err)' : undefined }}>{tien(t.SoLuongTon)}</b></td>
+                          <td className="code-id">T{String(t.MaThuoc).padStart(3, '0')}</td><td><b>{t.TenThuoc}</b></td><td>{t.TenDVT}</td>
+                          <td className="r num"><b style={{ color: mauTon }}>{tien(t.SoLuongTon)}</b></td>
                           <td className="r num muted">{tien(t.DonGiaNhap)}</td><td className="r num"><b>{tien(t.DonGiaBan)}</b></td>
                           <td><Chip kind={kind}>{nhan}</Chip></td>
                           {duocSua && (

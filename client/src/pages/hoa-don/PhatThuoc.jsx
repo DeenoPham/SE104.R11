@@ -29,19 +29,22 @@ export default function PhatThuoc({ hoaDon: h, onDong, onXong }) {
       </>}>
       {loi && <div style={{ marginBottom: 14 }}><Note kind="w">{loi}</Note></div>}
       <p className="muted" style={{ marginBottom: 14 }}>Đánh dấu từng thuốc sau khi đã lấy đúng tên, đúng số lượng.</p>
-      <div style={{ overflowX: 'auto', border: '1px solid var(--line)' }}>
+      <div className="tbl-wrap">
         <table>
-          <thead><tr><th aria-label="Đã lấy" /><th>Thuốc</th><th className="r">Số lượng</th><th>Cách dùng</th></tr></thead>
+          <thead><tr><th style={{ width: 44 }} className="c" aria-label="Đã lấy" /><th>Thuốc</th><th className="r">Số lượng</th><th>Cách dùng</th></tr></thead>
           <tbody>
-            {h.DonThuoc.map((t) => (
-              <tr key={t.MaThuoc}>
-                <td>
-                  <input type="checkbox" style={{ width: 20, height: 20, accentColor: 'var(--cta)' }} aria-label={`Đã lấy ${t.TenThuoc}`}
-                    checked={daLay.includes(t.MaThuoc)} onChange={() => doi(t.MaThuoc)} />
-                </td>
-                <td><b>{t.TenThuoc}</b></td><td className="r num">{t.SoLuong} {t.TenDVT.toLowerCase()}</td><td>{t.TenCachDung}</td>
-              </tr>
-            ))}
+            {h.DonThuoc.map((t) => {
+              const chon = daLay.includes(t.MaThuoc);
+              return (
+                <tr key={t.MaThuoc} className={`check-row ${chon ? 'checked' : ''}`} onClick={() => doi(t.MaThuoc)}>
+                  <td className="c" onClick={(e) => e.stopPropagation()}>
+                    <input type="checkbox" style={{ width: 18, height: 18, accentColor: 'var(--cta)', cursor: 'pointer' }} aria-label={`Đã lấy ${t.TenThuoc}`}
+                      checked={chon} onChange={() => doi(t.MaThuoc)} />
+                  </td>
+                  <td><b>{t.TenThuoc}</b></td><td className="r num">{t.SoLuong} {t.TenDVT.toLowerCase()}</td><td>{t.TenCachDung}</td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
