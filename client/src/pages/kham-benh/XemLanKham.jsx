@@ -7,7 +7,7 @@ export default function XemLanKham({ phieu: p, onDong }) {
     <Modal title={`Lần khám ngày ${hienNgay(p.NgayKham)}`} sub={`${p.HoTen} · Phiếu khám PK-${p.MaPhieuKham}`} icon="eye" rong onClose={onDong}
       footer={<button type="button" className="btn" onClick={onDong}>Đóng</button>}>
       <p style={{ marginBottom: 14 }}>
-        Chẩn đoán: <b>{p.TenLoaiBenh}</b>{p.TrieuChung && ` · ${p.TrieuChung}`} · Bác sĩ {p.TenBacSi}
+        Dự đoán loại bệnh: <b>{p.TenLoaiBenh}</b>{p.TrieuChung && ` · ${p.TrieuChung}`} · Bác sĩ {p.TenBacSi}
       </p>
       {p.DonThuoc.length === 0 ? <p className="muted">Lần khám này không kê thuốc.</p> : (
         <div style={{ overflowX: 'auto', border: '1px solid var(--line)' }}>

@@ -46,7 +46,7 @@ export default function XemPhieu() {
               <dt>Họ tên</dt><dd>{p.HoTen}</dd>
               <dt>Giới tính / Năm sinh</dt><dd>{p.GioiTinh} · {p.NamSinh}</dd>
               <dt>Bác sĩ khám</dt><dd>{p.TenBacSi}</dd>
-              <dt>Loại bệnh dự đoán</dt><dd>{p.TenLoaiBenh}</dd>
+              <dt>Dự đoán loại bệnh</dt><dd>{p.TenLoaiBenh}</dd>
               <dt>Triệu chứng</dt><dd style={{ fontFamily: 'var(--fb)', fontWeight: 400, whiteSpace: 'pre-wrap' }}>{p.TrieuChung || '—'}</dd>
             </dl>
             {p.DonThuoc.length === 0 ? <Note>Lần khám này không kê thuốc.</Note> : (

@@ -23,7 +23,6 @@ export default function InPhieuKham() {
           <div className="sub">Mã phiếu: PK-{p.MaPhieuKham}</div>
           <div className="kvp">
             <span>Họ tên:</span><b>{p.HoTen}</b><span>Ngày khám:</span><b>{hienNgay(p.NgayKham)}</b>
-            <span>Giới tính:</span><span>{p.GioiTinh}</span><span>Năm sinh:</span><span>{p.NamSinh}</span>
           </div>
           <div className="kvp" style={{ gridTemplateColumns: 'auto 1fr' }}>
             <span>Triệu chứng:</span><span style={{ whiteSpace: 'pre-wrap' }}>{p.TrieuChung}</span>

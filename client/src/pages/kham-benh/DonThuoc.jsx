@@ -1,8 +1,7 @@
 import Icon from '../../components/Icon.jsx';
 import { MoTa } from '../../components/ui.jsx';
-import { tien } from '../../lib/chu.js';
 
-// Bảng thuốc trong đơn. Mỗi dòng của don: { MaThuoc, SoLuong, MaCachDung, NhaCungCap }
+// Bảng thuốc trong đơn (BM2). Mỗi dòng của don: { MaThuoc, SoLuong, MaCachDung }
 export default function DonThuoc({ danhMuc, don, loi, onSua }) {
   if (don.length === 0) {
     return (
@@ -17,15 +16,14 @@ export default function DonThuoc({ danhMuc, don, loi, onSua }) {
   const suaO = (dong, o, giaTri) =>
     onSua({ DonThuoc: don.map((t) => (t === dong ? { ...t, [o]: giaTri } : t)) }, `${o}_${dong.MaThuoc}`);
   const bo = ({ MaThuoc: ma }) =>
-    onSua({ DonThuoc: don.filter((t) => t.MaThuoc !== ma) }, `SoLuong_${ma}`, `MaCachDung_${ma}`, `NhaCungCap_${ma}`);
+    onSua({ DonThuoc: don.filter((t) => t.MaThuoc !== ma) }, `SoLuong_${ma}`, `MaCachDung_${ma}`);
 
   return (
     <div className="don">
       <table>
         <thead>
           <tr>
-            <th className="c">#</th><th>Thuốc</th><th>ĐVT</th><th>Số lượng</th><th>Cách dùng</th><th>Nhà cung cấp</th>
-            <th className="r">Đơn giá</th><th className="r">Thành tiền</th><th aria-label="Thao tác" />
+            <th className="c">STT</th><th>Thuốc</th><th>Đơn vị</th><th>Số lượng</th><th>Cách dùng</th><th aria-label="Thao tác" />
           </tr>
         </thead>
         <tbody>
@@ -36,7 +34,6 @@ export default function DonThuoc({ danhMuc, don, loi, onSua }) {
             // Báo vượt tồn ngay khi đang gõ, không đợi bấm Lưu (QĐ2)
             const loiSoLuong = Number(d.SoLuong) > ton ? `Chỉ còn ${ton}` : loi[`SoLuong_${d.MaThuoc}`];
             const loiCachDung = loi[`MaCachDung_${d.MaThuoc}`];
-            const loiNCC = loi[`NhaCungCap_${d.MaThuoc}`];
             return (
               <tr key={d.MaThuoc}>
                 <td className="c num">{i + 1}</td>
@@ -59,13 +56,6 @@ export default function DonThuoc({ danhMuc, don, loi, onSua }) {
                   </select>
                   <MoTa error={loiCachDung} />
                 </td>
-                <td>
-                  <input className={`in ${loiNCC ? 'err' : ''}`} style={{ minWidth: 130 }} maxLength={255} aria-label={`Nhà cung cấp ${ten}`}
-                    value={d.NhaCungCap} onChange={(e) => suaO(d, 'NhaCungCap', e.target.value)} />
-                  <MoTa error={loiNCC} />
-                </td>
-                <td className="r num">{tien(t?.DonGiaBan ?? 0)}</td>
-                <td className="r num"><b>{tien((t?.DonGiaBan ?? 0) * (Number(d.SoLuong) || 0))}</b></td>
                 <td>
                   <button type="button" className="btn sm ico" title="Bỏ thuốc này" aria-label={`Bỏ ${ten}`} onClick={() => bo(d)}>
                     <Icon name="trash" size={16} />

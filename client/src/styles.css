@@ -227,10 +227,12 @@ textarea.in{resize:vertical}
 .don .in{height:38px}
 .don td{vertical-align:top}
 
-/* Laptop */
+/* Laptop: thu gọn thanh menu trước để không bị tràn ngang (màn 1920 phóng 125% chỉ còn rộng 1536) */
+@media (max-width:1600px){
+  nav a{padding:10px 9px;gap:6px}
+}
 @media (max-width:1500px){
   .top{padding:0 24px}
-  nav a{padding:10px 9px;gap:6px}
   main{padding:24px 24px 40px}
   .reception{grid-template-columns:380px minmax(0,1fr)}
   .login{grid-template-columns:1fr 540px}
@@ -238,7 +240,7 @@ textarea.in{resize:vertical}
   .phieu{padding:22px 24px}
   .don th,.don td{padding-left:8px;padding-right:8px}
 }
-@media (max-width:1450px){
+@media (max-width:1470px){
   nav a svg{display:none}
   .brand{min-width:0}
   .me .r{display:none}

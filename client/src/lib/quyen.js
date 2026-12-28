@@ -50,7 +50,7 @@ export const TAB_BENH_NHAN = [
   { path: '/tra-cuu', ten: 'Tra cứu bệnh nhân', quyen: QUYEN.TRA_CUU_BN },
 ];
 export const TAB_BAO_CAO = [
-  { path: '/bao-cao', ten: 'Doanh thu theo ngày (BM5.1)', quyen: QUYEN.BAO_CAO },
+  { path: '/bao-cao', ten: 'Doanh thu theo tháng (BM5.1)', quyen: QUYEN.BAO_CAO },
   { path: '/bao-cao/thuoc', ten: 'Sử dụng thuốc (BM5.2)', quyen: QUYEN.BAO_CAO },
 ];
 export const TAB_CAU_HINH = [

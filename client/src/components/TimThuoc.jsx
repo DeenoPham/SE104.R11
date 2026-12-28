@@ -35,7 +35,7 @@ export default function TimThuoc({ danhMuc, don, onThem, nhapKho = false }) {
         <div className="dd" style={{ minWidth: 0 }}>
           {ketQua.map((t) => (
             <button key={t.MaThuoc} type="button" disabled={!themDuoc(t)} onClick={() => them(t)}>
-              <div className="sp"><b>{t.TenThuoc}</b><div className="hint">{t.TenDVT} · {tien(nhapKho ? t.DonGiaNhap : t.DonGiaBan)} đ</div></div>
+              <div className="sp"><b>{t.TenThuoc}</b><div className="hint">{t.TenDVT}{nhapKho && ` · ${tien(t.DonGiaNhap)} đ`}</div></div>
               {daCo(t) ? <Chip kind="n">{nhapKho ? 'Đã có' : 'Đã có trong đơn'}</Chip>
                 : t.SoLuongTon <= danhMuc.nguongTonThap ? <Chip kind="b">{t.SoLuongTon ? `Còn ${t.SoLuongTon}` : 'Hết thuốc'}</Chip>
                   : <span className="hint">Tồn {t.SoLuongTon}</span>}

@@ -1,4 +1,4 @@
-// Báo cáo doanh thu theo ngày (BM5.1)
+// Báo cáo doanh thu theo tháng (BM5.1)
 import { tien } from '../../lib/chu.js';
 import { hienNgay } from '../../lib/ngay.js';
 import KhungBaoCao from './KhungBaoCao.jsx';
@@ -15,7 +15,7 @@ export default function DoanhThu() {
             <div className="stat"><div className="k">Tổng số bệnh nhân</div><div className="v num">{bc.SoBenhNhan}</div></div>
           </div>
           <div className="card" style={{ overflow: 'hidden' }}>
-            <div className="hd"><h2>BM5.1 · Báo cáo doanh thu theo ngày</h2></div>
+            <div className="hd"><h2>BM5.1 · Báo cáo doanh thu theo tháng</h2></div>
             <div style={{ overflowX: 'auto' }}>
               <table>
                 <thead><tr><th className="c">STT</th><th>Ngày</th><th className="r">Số bệnh nhân</th><th className="r">Doanh thu</th><th className="r">Tỷ lệ</th></tr></thead>
