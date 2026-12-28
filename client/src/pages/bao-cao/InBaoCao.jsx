@@ -28,11 +28,11 @@ export default function InBaoCao() {
       dong={`/bao-cao${laThuoc ? '/thuoc' : ''}?thang=${thang}&nam=${nam}`}>
       {bc && (
         <>
-          <h1>{laThuoc ? 'BÁO CÁO SỬ DỤNG THUỐC' : 'BÁO CÁO DOANH THU THEO THÁNG'}</h1>
+          <h1>{laThuoc ? 'BÁO CÁO SỬ DỤNG THUỐC THEO THÁNG' : 'BÁO CÁO DOANH THU THEO THÁNG'}</h1>
           <div className="sub">Tháng: <b>{bc.thang}/{bc.nam}</b></div>
           {laThuoc ? (
             <table>
-              <thead><tr><th>STT</th><th>Thuốc</th><th>Đơn vị tính</th><th>Số lượng</th><th>Số lần dùng</th></tr></thead>
+              <thead><tr><th>STT</th><th>Tên thuốc</th><th>Đơn vị tính</th><th>Số lượng</th><th>Số lần dùng</th></tr></thead>
               <tbody>
                 {bc.thuoc.map((t, i) => (
                   <tr key={t.MaThuoc}><td className="c">{i + 1}</td><td>{t.TenThuoc}</td><td>{t.TenDVT}</td><td className="r">{tien(t.SoLuong)}</td><td className="r">{tien(t.SoLanDung)}</td></tr>

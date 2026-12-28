@@ -77,7 +77,7 @@ export default function DoanhThu() {
               <div style={{ overflowX: 'auto' }}>
                 <table>
                   <thead>
-                    <tr><th className="c">STT</th><th>Ngày khám</th><th className="r">Số bệnh nhân</th><th className="r">Doanh thu (đ)</th><th className="r">Tỷ lệ</th></tr>
+                    <tr><th className="c">STT</th><th>Ngày</th><th className="r">Số bệnh nhân</th><th className="r">Doanh thu (đ)</th><th className="r">Tỷ lệ</th></tr>
                   </thead>
                   <tbody>
                     {bc.chiTiet.map((c, i) => (

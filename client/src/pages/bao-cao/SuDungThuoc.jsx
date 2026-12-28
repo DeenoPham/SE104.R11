@@ -42,7 +42,7 @@ export default function SuDungThuoc() {
                 <div style={{ overflowX: 'auto' }}>
                   <table>
                     <thead>
-                      <tr><th className="c">STT</th><th>Tên thuốc</th><th>Đơn vị tính</th><th className="r">Tổng số lượng</th><th className="r">Số lần dùng</th></tr>
+                      <tr><th className="c">STT</th><th>Tên thuốc</th><th>Đơn vị tính</th><th className="r">Số lượng</th><th className="r">Số lần dùng</th></tr>
                     </thead>
                     <tbody>
                       {bc.thuoc.map((t, i) => (
