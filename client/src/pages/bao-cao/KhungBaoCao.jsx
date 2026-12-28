@@ -7,7 +7,7 @@ import { api } from '../../lib/api.js';
 import { hienNgay, homNay } from '../../lib/ngay.js';
 import { TAB_BAO_CAO } from '../../lib/quyen.js';
 
-// Phần chung của hai báo cáo: chọn tháng, lập / lập lại, in.
+// Phần chung của hai báo cáo: chọn tháng, lập / cập nhật, in.
 // loai: dùng cho đường dẫn bản in. children(baoCao): nội dung.
 export default function KhungBaoCao({ loai, children }) {
   const [params, setParams] = useSearchParams();
@@ -77,7 +77,7 @@ export default function KhungBaoCao({ loai, children }) {
               {bc.canLapLai ? (
                 <>
                   <Chip kind="warn">Số liệu cần cập nhật</Chip>
-                  <span style={{ fontSize: 'var(--label)' }}>Có hóa đơn mới thanh toán sau thời điểm lập báo cáo. Bấm Lập lại để đồng bộ.</span>
+                  <span style={{ fontSize: 'var(--label)' }}>Có hóa đơn mới thanh toán sau thời điểm lập báo cáo. Bấm Cập nhật để tính lại.</span>
                 </>
               ) : (
                 <>
@@ -87,7 +87,7 @@ export default function KhungBaoCao({ loai, children }) {
               )}
             </div>
             <button className={`btn sm ${bc.canLapLai ? 'p' : ''}`} disabled={dangLap} onClick={lap}>
-              <Icon name="refresh" size={15} />{dangLap ? 'Đang lập…' : 'Lập lại'}
+              <Icon name="refresh" size={15} />{dangLap ? 'Đang cập nhật…' : 'Cập nhật'}
             </button>
           </div>
           {children(bc)}

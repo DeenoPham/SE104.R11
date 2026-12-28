@@ -47,9 +47,9 @@ export default function XemPhieu() {
               <div className="info-item"><span>Giới tính / Năm sinh</span><b className="num">{p.GioiTinh} · {p.NamSinh}</b></div>
               <div className="info-item"><span>Bác sĩ khám</span><b>{p.TenBacSi}</b></div>
               <div className="info-item"><span>Dự đoán loại bệnh</span><b>{p.TenLoaiBenh}</b></div>
-              <div className="info-item" style={{ gridColumn: '1 / -1', justifyContent: 'flex-start', gap: 16 }}>
+              <div className="info-item ca-hang">
                 <span>Triệu chứng</span>
-                <span style={{ textAlign: 'left', whiteSpace: 'pre-wrap', color: 'var(--ink)' }}>{p.TrieuChung || '—'}</span>
+                <span style={{ whiteSpace: 'pre-wrap', color: 'var(--ink)' }}>{p.TrieuChung || '—'}</span>
               </div>
             </div>
             {p.DonThuoc.length === 0 ? <Note>Lần khám này không kê thuốc.</Note> : (
