@@ -27,7 +27,7 @@ export default function XemPhieu() {
       {p && (
         <div className="hai-cot">
           <div className="card">
-            <div className="hd"><h2>Hóa đơn {p.MaHoaDon && `HD-${p.MaHoaDon}`}</h2>{p.DaThanhToan ? <Chip kind="ok">Đã thu</Chip> : <Chip kind="w">Chưa thu</Chip>}</div>
+            <div className="hd"><h2>Hóa đơn {p.MaHoaDon && `HD-${p.MaHoaDon}`}</h2>{p.DaThanhToan ? <Chip kind="ok">Đã thanh toán</Chip> : <Chip kind="w">Chưa thanh toán</Chip>}</div>
             <div className="bd grid" style={{ gap: 10 }}>
               <div className="dong-tien"><span className="muted">Tiền khám</span><b className="num">{tien(p.TienKham)} đ</b></div>
               <div className="dong-tien"><span className="muted">Tiền thuốc</span><b className="num">{tien(p.TienThuoc)} đ</b></div>

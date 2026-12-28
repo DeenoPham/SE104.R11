@@ -86,7 +86,7 @@ export default function TrangChu() {
           )}
           {hdList && (
             <div className="home-stat">
-              <div className="k"><span>Chờ thu tiền / phát thuốc</span><Icon name="receipt" size={16} /></div>
+              <div className="k"><span>Chờ thanh toán / phát thuốc</span><Icon name="receipt" size={16} /></div>
               <div className="v num" style={{ color: canXuLyHD > 0 ? 'var(--warn)' : undefined }}>{canXuLyHD}</div>
               <div className="sub-s">Trong tổng số {hdList.length} phiếu khám hôm nay</div>
             </div>

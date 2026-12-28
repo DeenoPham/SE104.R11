@@ -72,7 +72,7 @@ export default function HoaDon() {
 
   return (
     <>
-      <PageHead title="Hóa đơn & phát thuốc" sub="Thu tiền khám, tiền thuốc và phát thuốc theo đơn" />
+      <PageHead title="Hóa đơn & phát thuốc" sub="Thanh toán tiền khám, tiền thuốc và phát thuốc theo đơn" />
       {loi && <div style={{ marginBottom: 22 }}><Note kind="w">{loi}</Note></div>}
       <div className="hai-cot">
         <div className="card" style={{ overflow: 'hidden' }}>
@@ -86,7 +86,7 @@ export default function HoaDon() {
             {hienRa.map((h) => (
               <button key={h.MaPhieuKham} className={h === chon ? 'on' : ''} aria-pressed={h === chon} onClick={() => mo(h.MaPhieuKham)}>
                 <div className="sp"><b>{h.HoTen}</b><div className="hint num">{tien(h.TongTien)} đ</div></div>
-                {!h.DaThanhToan ? <Chip kind="w">Chưa thu</Chip>
+                {!h.DaThanhToan ? <Chip kind="w">Chưa thanh toán</Chip>
                   : choPhat(h) ? <Chip kind="p">Chờ phát</Chip> : <Chip kind="ok">Hoàn tất</Chip>}
               </button>
             ))}
@@ -106,7 +106,7 @@ export default function HoaDon() {
 
       {hopThoai === 'thu' && chon && (
         <ThuTien hoaDon={chon} onDong={() => setHopThoai(null)} onLoi={taiDanhSach}
-          onXong={(h) => xong(`Đã thu ${tien(h.TongTien)} đ`,
+          onXong={(h) => xong(`Đã thanh toán ${tien(h.TongTien)} đ`,
             `Hóa đơn HD-${h.MaHoaDon} · ${h.HoTen}.${h.DonThuoc.length ? ' Tiếp theo: phát thuốc.' : ''}`)} />
       )}
       {hopThoai === 'phat' && chon && (

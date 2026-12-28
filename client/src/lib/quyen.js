@@ -25,7 +25,7 @@ export const CHUC_NANG = [
   { path: '/tiep-nhan', quyen: QUYEN.TIEP_NHAN, icon: 'userplus', ten: 'Tiếp nhận bệnh nhân', moTa: 'Thêm vào danh sách khám hôm nay' },
   { path: '/kham-benh', quyen: QUYEN.KHAM, icon: 'steth', ten: 'Khám bệnh & kê đơn', moTa: 'Lập phiếu khám, đơn thuốc' },
   { path: '/tra-cuu', quyen: QUYEN.TRA_CUU_BN, icon: 'search', ten: 'Tra cứu bệnh nhân', moTa: 'Lịch sử khám theo tên, ngày, bệnh' },
-  { path: '/hoa-don', quyen: QUYEN.HOA_DON, icon: 'receipt', ten: 'Hóa đơn & phát thuốc', moTa: 'Thu tiền khám, tiền thuốc' },
+  { path: '/hoa-don', quyen: QUYEN.HOA_DON, icon: 'receipt', ten: 'Hóa đơn & phát thuốc', moTa: 'Thanh toán tiền khám, tiền thuốc' },
   { path: '/thuoc', quyen: QUYEN.TRA_CUU_THUOC, icon: 'pill', ten: 'Tra cứu thuốc', moTa: 'Tồn kho, đơn giá bán' },
   { path: '/nhap-kho', quyen: QUYEN.NHAP_THUOC, icon: 'box', ten: 'Nhập kho', moTa: 'Lập phiếu nhập thuốc' },
   { path: '/bao-cao', quyen: QUYEN.BAO_CAO, icon: 'chart', ten: 'Báo cáo tháng', moTa: 'Doanh thu, sử dụng thuốc' },

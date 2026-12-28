@@ -22,8 +22,6 @@ export default function ChiTietHoaDon({ hoaDon: h, onIn, onThu, onPhat }) {
         <div className="info-grid">
           <div className="info-item"><span>Họ và tên</span><b>{h.HoTen}</b></div>
           <div className="info-item"><span>Ngày khám</span><b className="num">{hienNgay(h.NgayKham)}</b></div>
-          <div className="info-item"><span>Chẩn đoán</span><b>{h.TenLoaiBenh}</b></div>
-          <div className="info-item"><span>Người lập</span><b>{h.TenNguoiLap ?? '—'}</b></div>
         </div>
 
         {!coThuoc ? (
@@ -59,7 +57,7 @@ export default function ChiTietHoaDon({ hoaDon: h, onIn, onThu, onPhat }) {
           {!coThuoc ? 'Không kê thuốc' : h.DaPhatThuoc ? 'Đã phát thuốc' : 'Thuốc: chưa phát'}
         </div>
         <button className="btn lg" onClick={onIn}><Icon name="printer" />{h.MaHoaDon ? 'In hóa đơn' : 'Lập và in'}</button>
-        {!h.DaThanhToan && <button className="btn p lg" onClick={onThu}><Icon name="check" />Thu tiền</button>}
+        {!h.DaThanhToan && <button className="btn p lg" onClick={onThu}><Icon name="check" />Xác nhận thanh toán</button>}
         {h.DaThanhToan && coThuoc && !h.DaPhatThuoc && <button className="btn p lg" onClick={onPhat}><Icon name="pill" />Phát thuốc</button>}
       </div>
     </div>

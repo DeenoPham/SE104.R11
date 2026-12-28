@@ -77,12 +77,12 @@ export default function KhungBaoCao({ loai, children }) {
               {bc.canLapLai ? (
                 <>
                   <Chip kind="warn">Số liệu cần cập nhật</Chip>
-                  <span style={{ fontSize: 'var(--label)' }}>Có hóa đơn mới thu sau thời điểm lập báo cáo. Bấm Lập lại để đồng bộ.</span>
+                  <span style={{ fontSize: 'var(--label)' }}>Có hóa đơn mới thanh toán sau thời điểm lập báo cáo. Bấm Lập lại để đồng bộ.</span>
                 </>
               ) : (
                 <>
                   <Chip kind="ok">Báo cáo đã đồng bộ</Chip>
-                  <span className="muted" style={{ fontSize: 'var(--label)' }}>Kỳ báo cáo tháng {thang}/{nam} khớp với toàn bộ hóa đơn đã thu</span>
+                  <span className="muted" style={{ fontSize: 'var(--label)' }}>Kỳ báo cáo tháng {thang}/{nam} khớp với toàn bộ hóa đơn đã thanh toán</span>
                 </>
               )}
             </div>

@@ -49,9 +49,9 @@ export function lap(maPhieuKham, maNguoiLap) {
 export function thuTien(maPhieuKham, maNguoiLap, tongTien) {
   return transaction(async (conn) => {
     const h = await lapNeuChuaCo(maPhieuKham, maNguoiLap, conn);
-    if (h.DaThanhToan) throw new LoiNghiepVu(409, 'Hóa đơn này đã được thu tiền.');
+    if (h.DaThanhToan) throw new LoiNghiepVu(409, 'Hóa đơn này đã được thanh toán.');
     if (h.TongTien !== tongTien) {
-      throw new LoiNghiepVu(409, 'Số tiền vừa thay đổi. Kiểm tra lại tổng cộng rồi thu tiền.');
+      throw new LoiNghiepVu(409, 'Số tiền vừa thay đổi. Kiểm tra lại tổng cộng rồi xác nhận thanh toán.');
     }
     await hoaDonRepo.danhDauDaThu(maPhieuKham, conn);
     return { ...h, DaThanhToan: true };
@@ -64,7 +64,7 @@ export function phatThuoc(maPhieuKham) {
     await hoaDonRepo.khoaPhieu(maPhieuKham, conn);
     const h = await layTheoPhieu(maPhieuKham, conn);
     if (h.DonThuoc.length === 0) throw new LoiNghiepVu(409, 'Phiếu khám này không kê thuốc.');
-    if (!h.DaThanhToan) throw new LoiNghiepVu(409, 'Thu tiền trước khi phát thuốc.');
+    if (!h.DaThanhToan) throw new LoiNghiepVu(409, 'Hóa đơn chưa thanh toán nên chưa phát thuốc được.');
     if (h.DaPhatThuoc) throw new LoiNghiepVu(409, 'Thuốc của phiếu khám này đã được phát.');
     await hoaDonRepo.danhDauDaPhat(maPhieuKham, conn);
     return { ...h, DaPhatThuoc: true };
