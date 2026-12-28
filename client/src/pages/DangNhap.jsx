@@ -31,7 +31,7 @@ export default function DangNhap() {
     <div className="login">
       <div className="l">
         <div className="brand">
-          <div className="logo">UIT</div>
+          <img className="logo" src="/logo.png" alt="" />
           <div>
             <b style={{ fontSize: 18 }}>Phòng mạch UIT</b>
             <span style={{ color: 'rgba(231,246,243,.75)' }}>Hệ thống quản lý phòng mạch tư</span>

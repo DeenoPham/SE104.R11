@@ -17,7 +17,7 @@ export default function Layout() {
       <header className="top">
         <div className="top-in">
           <Link className="brand" to="/" style={{ textDecoration: 'none' }}>
-            <div className="logo">UIT</div>
+            <img className="logo" src="/logo.png" alt="" />
             <div><b>Phòng mạch UIT</b><span>Quản lý phòng mạch tư</span></div>
           </Link>
           <nav aria-label="Điều hướng chính">
