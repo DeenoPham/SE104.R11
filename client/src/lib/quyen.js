@@ -1,7 +1,6 @@
 // Tên các chức năng, phải trùng với server/src/config/quyen.js
 export const QUYEN = {
-  TIEP_NHAN: 'Tiếp nhận bệnh nhân',
-  DS_KHAM: 'Lập danh sách khám',
+  TIEP_NHAN: 'Tiếp nhận & lập danh sách khám',
   KHAM: 'Lập phiếu khám & đơn thuốc',
   TRA_CUU_BN: 'Tra cứu bệnh nhân',
   HOA_DON: 'Lập hóa đơn & phát thuốc',
@@ -12,11 +11,12 @@ export const QUYEN = {
   TAI_KHOAN: 'Quản lý tài khoản',
 };
 
+// Tên hiện trên web của các nhóm có sẵn. Nếu đổi ở đây, đổi cả TEN_CO_SAN trong server/src/services/phanQuyen.service.js
 export const TEN_NHOM = {
   admin: 'Quản trị viên',
   manager: 'Quản lý',
   doctor: 'Bác sĩ',
-  pharmacy_reception: 'Tiếp nhận / Kho thuốc',
+  pharmacy_reception: 'Nhân viên tiếp nhận',
 };
 
 // Các chức năng của web: dùng cho menu, ô ở trang chủ và đường dẫn.

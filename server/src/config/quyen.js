@@ -1,8 +1,7 @@
 // Tên các chức năng, phải trùng với cột TenChucNang trong bảng CHUCNANG.
 // Nếu đổi ở đây, đổi cả trong client/src/lib/quyen.js
 export const QUYEN = {
-  TIEP_NHAN: 'Tiếp nhận bệnh nhân',
-  DS_KHAM: 'Lập danh sách khám',
+  TIEP_NHAN: 'Tiếp nhận & lập danh sách khám',
   KHAM: 'Lập phiếu khám & đơn thuốc',
   TRA_CUU_BN: 'Tra cứu bệnh nhân',
   HOA_DON: 'Lập hóa đơn & phát thuốc',

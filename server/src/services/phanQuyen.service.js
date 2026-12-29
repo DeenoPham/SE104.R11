@@ -7,6 +7,8 @@ import * as taiKhoanRepo from '../repositories/taiKhoan.repo.js';
 import { dungNeuCoLoi, gon } from './kiemTra.js';
 
 const NHOM_ADMIN = 'admin'; // nhóm này luôn có toàn quyền, không cho sửa
+// Tên hiện trên web của các nhóm có sẵn (TEN_NHOM trong client/src/lib/quyen.js), không cho đặt trùng
+const TEN_CO_SAN = ['Quản trị viên', 'Quản lý', 'Bác sĩ', 'Nhân viên tiếp nhận'];
 
 export async function layTatCa() {
   const [taiKhoan, nhom] = await Promise.all([taiKhoanRepo.layTatCa(), taiKhoanRepo.layNhom()]);
@@ -107,6 +109,7 @@ export async function themNhom(nguoiLam, { TenNhom, quyen }) {
   const ten = gon(TenNhom);
   if (!ten) dungNeuCoLoi({ TenNhom: 'Vui lòng nhập tên nhóm' });
   if (ten.length > 100) dungNeuCoLoi({ TenNhom: 'Tên nhóm quá dài' });
+  if (TEN_CO_SAN.some((t) => t.toLowerCase() === ten.normalize('NFC').toLowerCase())) dungNeuCoLoi({ TenNhom: 'Nhóm này đã có' });
   const dsQuyen = docQuyen(quyen);
   try {
     return await transaction(async (conn) => {

@@ -20,7 +20,7 @@ const NHOM = {
   admin: Object.values(Q),
   manager: [Q.TRA_CUU_BN, Q.TRA_CUU_THUOC, Q.BAO_CAO],
   doctor: [Q.KHAM, Q.TRA_CUU_BN, Q.TRA_CUU_THUOC],
-  pharmacy_reception: [Q.TIEP_NHAN, Q.DS_KHAM, Q.TRA_CUU_BN, Q.HOA_DON, Q.TRA_CUU_THUOC, Q.NHAP_THUOC],
+  pharmacy_reception: [Q.TIEP_NHAN, Q.TRA_CUU_BN, Q.HOA_DON, Q.TRA_CUU_THUOC, Q.NHAP_THUOC],
 };
 const TAI_KHOAN = [
   ['admin', 'Nguyễn Minh Tâm', 'admin', 'active'],
@@ -222,6 +222,21 @@ async function nangCap() {
     await db.query('ALTER TABLE CT_DONTHUOC DROP COLUMN NhaCungCap');
     console.log('Đã bỏ cột Nhà cung cấp khỏi đơn thuốc');
   }
+  // Hai quyền này nay là một. Nhóm đang có một trong hai thì được giữ quyền đã gộp
+  const [[dsKham]] = await db.query("SELECT MaChucNang FROM CHUCNANG WHERE TenChucNang = 'Lập danh sách khám'");
+  if (dsKham) {
+    await db.beginTransaction();
+    await db.execute(
+      `INSERT IGNORE INTO PHANQUYEN (MaNhom, MaChucNang)
+       SELECT p.MaNhom, c.MaChucNang FROM PHANQUYEN p JOIN CHUCNANG c ON c.TenChucNang = 'Tiếp nhận bệnh nhân' WHERE p.MaChucNang = ?`,
+      [dsKham.MaChucNang],
+    );
+    await db.execute('DELETE FROM CHUCNANG WHERE MaChucNang = ?', [dsKham.MaChucNang]);
+    await db.execute("UPDATE CHUCNANG SET TenChucNang = ? WHERE TenChucNang = 'Tiếp nhận bệnh nhân'", [QUYEN.TIEP_NHAN]);
+    await db.commit();
+    console.log('Đã gộp quyền Lập danh sách khám vào quyền tiếp nhận');
+  }
+
   await db.query('ALTER TABLE BAOCAODOANHTHU MODIFY TongDoanhThu DECIMAL(14,2) NOT NULL');
   await db.query('ALTER TABLE CT_BAOCAODOANHTHU MODIFY TyLe DECIMAL(5,2) NOT NULL');
   await db.query("INSERT IGNORE INTO THAMSO VALUES ('HanDungToiThieu', ?)", [String(THAMSO.HanDungToiThieu)]);

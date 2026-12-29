@@ -40,13 +40,13 @@ api.put('/benh-nhan/:ma', canQuyen(QUYEN.TIEP_NHAN), async (req, res) => {
 });
 
 // Danh sách khám
-api.get('/danh-sach-kham', canQuyen(QUYEN.TIEP_NHAN, QUYEN.DS_KHAM, QUYEN.KHAM), async (req, res) => {
+api.get('/danh-sach-kham', canQuyen(QUYEN.TIEP_NHAN, QUYEN.KHAM), async (req, res) => {
   res.json(await dsKham.layTheoNgay(ngayHoi(req)));
 });
-api.post('/danh-sach-kham', canQuyen(QUYEN.TIEP_NHAN, QUYEN.DS_KHAM), async (req, res) => {
+api.post('/danh-sach-kham', canQuyen(QUYEN.TIEP_NHAN), async (req, res) => {
   res.status(201).json(await dsKham.them(req.body ?? {}));
 });
-api.delete('/danh-sach-kham/:ma', canQuyen(QUYEN.TIEP_NHAN, QUYEN.DS_KHAM), async (req, res) => {
+api.delete('/danh-sach-kham/:ma', canQuyen(QUYEN.TIEP_NHAN), async (req, res) => {
   await dsKham.xoa(Number(req.params.ma) || 0);
   res.status(204).end();
 });
