@@ -4,7 +4,7 @@ import { Field, Modal, Note } from '../../components/ui.jsx';
 import { api } from '../../lib/api.js';
 
 // Một danh mục (loại bệnh, cách dùng, đơn vị tính): xem, thêm, đổi tên, xóa
-export default function DanhMuc({ dm, ds, toiDa, onXong }) {
+export default function DanhMuc({ dm, ds, onXong }) {
   const [hopThoai, setHopThoai] = useState(null); // { loai: 'them' | 'sua' | 'xoa', muc }
   const nhan = dm.ten.toLowerCase();
   const dong = () => setHopThoai(null);
@@ -13,8 +13,8 @@ export default function DanhMuc({ dm, ds, toiDa, onXong }) {
   return (
     <div className="card">
       <div className="hd">
-        <div><h2>{dm.ten}</h2><div className="hint">{ds.length}/{toiDa} mục</div></div>
-        <button className="btn sm" aria-label={`Thêm ${nhan}`} disabled={ds.length >= toiDa} onClick={() => setHopThoai({ loai: 'them' })}><Icon name="plus" size={16} />Thêm</button>
+        <div><h2>{dm.ten}</h2><div className="hint">{ds.length} mục</div></div>
+        <button className="btn sm" aria-label={`Thêm ${nhan}`} onClick={() => setHopThoai({ loai: 'them' })}><Icon name="plus" size={16} />Thêm</button>
       </div>
       <div className="bd" style={{ padding: '6px 22px' }}>
         <ul className="cat">

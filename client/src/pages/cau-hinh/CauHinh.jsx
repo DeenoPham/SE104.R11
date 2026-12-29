@@ -8,9 +8,9 @@ import DanhMuc from './DanhMuc.jsx';
 import ThamSo from './ThamSo.jsx';
 
 const CAC_DANH_MUC = [
-  { loai: 'loai-benh', ten: 'Loại bệnh', thamSo: 'SoLoaiBenhToiDa', noiDung: 'phiếu khám' },
-  { loai: 'cach-dung', ten: 'Cách dùng', thamSo: 'SoCachDungToiDa', noiDung: 'đơn thuốc' },
-  { loai: 'don-vi-tinh', ten: 'Đơn vị tính', thamSo: 'SoDonViToiDa', noiDung: 'loại thuốc' },
+  { loai: 'loai-benh', ten: 'Loại bệnh', noiDung: 'phiếu khám' },
+  { loai: 'cach-dung', ten: 'Cách dùng', noiDung: 'đơn thuốc' },
+  { loai: 'don-vi-tinh', ten: 'Đơn vị tính', noiDung: 'loại thuốc' },
 ];
 
 export default function CauHinh() {
@@ -36,9 +36,9 @@ export default function CauHinh() {
           <ThamSo hienTai={duLieu.thamSo} onXong={xong} />
           <div className="danh-muc">
             {CAC_DANH_MUC.map((dm) => (
-              <DanhMuc key={dm.loai} dm={dm} ds={duLieu.danhMuc[dm.loai]} toiDa={duLieu.thamSo[dm.thamSo]} onXong={xong} />
+              <DanhMuc key={dm.loai} dm={dm} ds={duLieu.danhMuc[dm.loai]} onXong={xong} />
             ))}
-            <Note>Danh mục đã đủ số lượng thì nút <b>Thêm</b> bị khóa. Muốn thêm, tăng quy định tương ứng trước. Mục đang được sử dụng thì không xóa được.</Note>
+            <Note>Mục đang được sử dụng thì không xóa được.</Note>
           </div>
         </div>
       )}

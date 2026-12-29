@@ -36,10 +36,10 @@ export default function SuaThuoc({ thuoc: cu, donViTinh, onDong, onXong }) {
           <Field label="Tồn kho" readOnly value={tien(cu.SoLuongTon)} hint="Chỉ đổi qua phiếu nhập và đơn thuốc" />
         </div>
         <div className="hai-o">
-          <Field label="Đơn giá bán hiện tại (đ)" readOnly value={tien(cu.DonGiaBan)} />
-          <Field label="Đơn giá bán mới (đ)" required type="number" min={1} {...o('DonGiaBan')} />
+          <Field label="Đơn giá hiện tại (đ)" readOnly value={tien(cu.DonGia)} />
+          <Field label="Đơn giá mới (đ)" required type="number" min={1} {...o('DonGia')} />
         </div>
-        <Note>Đơn thuốc đã kê giữ nguyên đơn giá lúc kê. Giá mới chỉ áp dụng cho đơn kê từ bây giờ, và sẽ được tính lại khi nhập thêm thuốc này.</Note>
+        <Note>Đơn thuốc đã kê giữ nguyên đơn giá lúc kê. Giá mới chỉ áp dụng cho đơn kê từ bây giờ.</Note>
         <Switch label="Đang sử dụng" hint="Tắt để ngừng kê thuốc này. Dữ liệu cũ vẫn giữ, không xóa."
           checked={thuoc.is_active} onChange={(v) => setThuoc({ ...thuoc, is_active: v })} />
       </form>

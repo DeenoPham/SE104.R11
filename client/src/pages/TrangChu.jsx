@@ -94,7 +94,7 @@ export default function TrangChu() {
           {thuocActive && (
             <div className="home-stat">
               <div className="k"><span>Danh mục thuốc đang dùng</span><Icon name="pill" size={16} /></div>
-              <div className="v num">{thuocActive.length} <span style={{ fontSize: 16, color: 'var(--mut)', fontWeight: 500 }}>/ {tongQuan.thuoc.soLoaiThuocToiDa}</span></div>
+              <div className="v num">{thuocActive.length}</div>
               <div className="sub-s" style={{ color: thuocCanNhap > 0 ? 'var(--warn)' : undefined }}>
                 {thuocCanNhap > 0 ? `${thuocCanNhap} thuốc sắp hết hoặc đã hết` : 'Tồn kho tất cả thuốc đều ổn định'}
               </div>

@@ -6,7 +6,7 @@ import * as thamSoRepo from '../repositories/thamSo.repo.js';
 import * as thuocRepo from '../repositories/thuoc.repo.js';
 import { dungNeuCoLoi, gon, soNguyen } from './kiemTra.js';
 import { congThang, hienNgay, homNay, kiemTraNgay, laNgay } from './ngay.js';
-import { GIA_TOI_DA, tinhGiaBan } from './thuoc.service.js';
+import { GIA_TOI_DA } from './thuoc.service.js';
 
 export const layGanDay = () => phieuNhapRepo.layGanDay(20);
 
@@ -44,11 +44,10 @@ export async function lap({ NgayNhap, NhaCungCap, ChiTiet }) {
     }
     dungNeuCoLoi(fields);
 
-    const tyLe = await thamSoRepo.laySo('TyLeGiaBan', { conn });
     const MaPhieuNhap = await phieuNhapRepo.them(ngay, conn);
     for (const c of ds) {
       await phieuNhapRepo.themChiTiet(MaPhieuNhap, { ...c, NhaCungCap: nhaCungCap }, conn);
-      await thuocRepo.nhapThem({ ...c, DonGiaBan: tinhGiaBan(c.DonGiaNhap, tyLe) }, conn);
+      await thuocRepo.congTon(c.MaThuoc, c.SoLuongNhap, conn);
     }
     return { MaPhieuNhap, SoLoai: ds.length, TongTien: ds.reduce((tong, c) => tong + c.SoLuongNhap * c.DonGiaNhap, 0) };
   });

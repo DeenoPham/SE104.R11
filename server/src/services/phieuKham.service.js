@@ -82,7 +82,7 @@ export async function lap(maBacSi, duLieu) {
         else if (!Number.isInteger(t.SoLuong) || t.SoLuong <= 0) fields[`SoLuong_${t.MaThuoc}`] = 'Nhập số lượng';
         else if (t.SoLuong > thuoc.SoLuongTon) fields[`SoLuong_${t.MaThuoc}`] = `Chỉ còn ${thuoc.SoLuongTon}`; // QĐ2
         if (!cachDung.some((c) => c.MaCachDung === t.MaCachDung)) fields[`MaCachDung_${t.MaThuoc}`] = 'Chọn cách dùng';
-        t.DonGia = thuoc?.DonGiaBan; // luôn lấy giá trong kho, không tin giá từ trình duyệt gửi lên
+        t.DonGia = thuoc?.DonGia; // luôn lấy giá trong kho, không tin giá từ trình duyệt gửi lên
       }
       const soLoi = Object.keys(fields).length;
       if (soLoi) throw new LoiNghiepVu(400, `Kiểm tra ${soLoi} chỗ được đánh dấu đỏ.`, { fields });

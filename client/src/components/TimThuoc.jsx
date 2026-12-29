@@ -3,7 +3,7 @@ import Icon from './Icon.jsx';
 import { Chip } from './ui.jsx';
 import { boDau, tien } from '../lib/chu.js';
 
-// Ô tìm thuốc, dùng khi kê đơn và khi nhập kho (nhapKho: cho chọn cả thuốc đã hết, hiện giá nhập).
+// Ô tìm thuốc, dùng khi kê đơn và khi nhập kho (nhapKho: cho chọn cả thuốc đã hết).
 // Cả danh mục chỉ khoảng 30 thuốc (QĐ2) nên lọc luôn trên trình duyệt. Enter: thêm thuốc đầu tiên.
 export default function TimThuoc({ danhMuc, don, onThem, nhapKho = false }) {
   const [ten, setTen] = useState('');
@@ -35,7 +35,7 @@ export default function TimThuoc({ danhMuc, don, onThem, nhapKho = false }) {
         <div className="dd" style={{ minWidth: 0 }}>
           {ketQua.map((t) => (
             <button key={t.MaThuoc} type="button" disabled={!themDuoc(t)} onClick={() => them(t)}>
-              <div className="sp"><b>{t.TenThuoc}</b><div className="hint">{t.TenDVT}{nhapKho && ` · ${tien(t.DonGiaNhap)} đ`}</div></div>
+              <div className="sp"><b>{t.TenThuoc}</b><div className="hint">{t.TenDVT}</div></div>
               {daCo(t) ? <Chip kind="n">{nhapKho ? 'Đã có' : 'Đã có trong đơn'}</Chip>
                 : t.SoLuongTon === 0 ? <Chip kind="b">Hết thuốc</Chip>
                   : t.SoLuongTon <= danhMuc.nguongTonThap ? <Chip kind="warn">Còn {t.SoLuongTon}</Chip>

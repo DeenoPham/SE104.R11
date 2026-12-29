@@ -11,9 +11,7 @@ import { homNay } from '../src/services/ngay.js';
 const MAT_KHAU_MAU = 'phongmach123';
 
 const THAMSO = {
-  SoBenhNhanToiDa: 40, TienKham: 30000, TyLeGiaBan: '1.0', NguongTonThap: 10,
-  SoLoaiBenhToiDa: 5, SoLoaiThuocToiDa: 30, SoDonViToiDa: 2, SoCachDungToiDa: 4,
-  HanDungToiThieu: 6,
+  SoBenhNhanToiDa: 40, TienKham: 30000, NguongTonThap: 10, HanDungToiThieu: 6,
 };
 const Q = QUYEN;
 const NHOM = {
@@ -94,10 +92,9 @@ async function themPhieuKham({ maDS, maBacSi, trieuChung, loaiBenh, daPhat, thuo
     [maDS, maBacSi, trieuChung, loaiBenh, daPhat],
   );
   for (const [maThuoc, soLuong, maCachDung] of thuoc) {
-    const gia = THUOC[maThuoc - 1][3] * Number(THAMSO.TyLeGiaBan);
     await them(
       'INSERT INTO CT_DONTHUOC (MaPhieuKham, MaThuoc, SoLuong, MaCachDung, DonGia) VALUES (?, ?, ?, ?, ?)',
-      [maPK, maThuoc, soLuong, maCachDung, gia],
+      [maPK, maThuoc, soLuong, maCachDung, THUOC[maThuoc - 1][3]],
     );
   }
   return maPK;
@@ -130,8 +127,8 @@ async function themDuLieuMau() {
   }
   for (const [ten, dvt, ton, gia, conDung] of THUOC) {
     await them(
-      'INSERT INTO THUOC (TenThuoc, MaDVT, SoLuongTon, DonGiaBan, DonGiaNhap, is_active) VALUES (?, ?, ?, ?, ?, ?)',
-      [ten, dvt, ton, gia * Number(THAMSO.TyLeGiaBan), gia, conDung],
+      'INSERT INTO THUOC (TenThuoc, MaDVT, SoLuongTon, DonGia, is_active) VALUES (?, ?, ?, ?, ?)',
+      [ten, dvt, ton, gia, conDung],
     );
   }
   const themHoaDon = (maPK, daTra) => them(
@@ -222,6 +219,12 @@ async function nangCap() {
     await db.query('ALTER TABLE CT_DONTHUOC DROP COLUMN NhaCungCap');
     console.log('Đã bỏ cột Nhà cung cấp khỏi đơn thuốc');
   }
+  // Mỗi thuốc nay chỉ có một đơn giá: giữ giá đang bán. Giá nhập xem ở phiếu nhập
+  if (coCot('THUOC', 'DonGiaBan')) {
+    await db.query('ALTER TABLE THUOC CHANGE DonGiaBan DonGia DECIMAL(12,2) NOT NULL DEFAULT 0, DROP COLUMN DonGiaNhap');
+    console.log('Đã gộp đơn giá nhập và đơn giá bán của thuốc thành một đơn giá');
+  }
+  await db.query("DELETE FROM THAMSO WHERE TenThamSo IN ('TyLeGiaBan', 'SoLoaiBenhToiDa', 'SoLoaiThuocToiDa', 'SoDonViToiDa', 'SoCachDungToiDa')");
   // Hai quyền này nay là một. Nhóm đang có một trong hai thì được giữ quyền đã gộp
   const [[dsKham]] = await db.query("SELECT MaChucNang FROM CHUCNANG WHERE TenChucNang = 'Lập danh sách khám'");
   if (dsKham) {

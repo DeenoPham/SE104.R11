@@ -27,13 +27,8 @@ export async function layKemSoLanDung(dm) {
   return rows;
 }
 
-export async function dem(dm, conn) {
-  const [rows] = await conn.execute(`SELECT COUNT(*) AS n FROM ${dm.bang}`);
-  return rows[0].n;
-}
-
-export async function them(dm, ten, conn) {
-  const [kq] = await conn.execute(`INSERT INTO ${dm.bang} (${dm.ten}) VALUES (?)`, [ten]);
+export async function them(dm, ten) {
+  const [kq] = await pool.execute(`INSERT INTO ${dm.bang} (${dm.ten}) VALUES (?)`, [ten]);
   return kq.insertId;
 }
 

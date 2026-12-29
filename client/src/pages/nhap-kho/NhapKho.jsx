@@ -34,7 +34,7 @@ export default function NhapKho() {
   useEffect(() => { tai(); }, [tai]);
 
   const danhMuc = kho && { ...kho, thuoc: kho.danhSach.filter((t) => t.is_active) };
-  const dongMoi = (t) => ({ MaThuoc: t.MaThuoc, SoLuongNhap: '', DonGiaNhap: t.DonGiaNhap || '', HanSuDung: '' });
+  const dongMoi = (t) => ({ MaThuoc: t.MaThuoc, SoLuongNhap: '', DonGiaNhap: '', HanSuDung: '' });
   const dong = ds.map((d) => ({ ...kho.danhSach.find((t) => t.MaThuoc === d.MaThuoc), ...d }));
   const tong = dong.reduce((t, d) => t + (Number(d.SoLuongNhap) || 0) * (Number(d.DonGiaNhap) || 0), 0);
 
@@ -140,10 +140,7 @@ export default function NhapKho() {
             )}
 
             <div className="row" style={{ padding: '16px 20px', borderTop: '1px solid var(--line)', flexWrap: 'wrap', background: 'var(--bg)', borderRadius: '0 0 14px 14px' }}>
-              <div className="hint">
-                <div>Hạn sử dụng phải sau ngày nhập ít nhất {kho.hanDungToiThieu} tháng (QĐ7)</div>
-                <div>Đơn giá bán cập nhật = đơn giá nhập × {tien(kho.tyLeGiaBan)} (QĐ4)</div>
-              </div>
+              <div className="hint">Hạn sử dụng phải sau ngày nhập ít nhất {kho.hanDungToiThieu} tháng (QĐ7)</div>
               <div className="sp" />
               <div className="r" style={{ marginRight: 12 }}><div className="hint">Tổng tiền</div><div className="num total" style={{ color: 'var(--cta)' }}>{tien(tong)} đ</div></div>
               <button className="btn p lg" disabled={ds.length === 0} onClick={kiemTra}><Icon name="save" size={18} />Lưu phiếu nhập</button>
@@ -164,7 +161,7 @@ export default function NhapKho() {
           </div>
         </div>
       )}
-      {hopThoai === 'luu' && <XacNhanNhap dong={dong} ngay={ngay} nhaCungCap={nhaCungCap.trim()} tong={tong} tyLe={kho.tyLeGiaBan} onDong={() => setHopThoai(null)} onLuu={luu} />}
+      {hopThoai === 'luu' && <XacNhanNhap dong={dong} ngay={ngay} nhaCungCap={nhaCungCap.trim()} tong={tong} onDong={() => setHopThoai(null)} onLuu={luu} />}
       {typeof hopThoai === 'number' && <XemPhieuNhap ma={hopThoai} onDong={() => setHopThoai(null)} />}
       {thongBao && <Toast key={thongBao.id} title={thongBao.title} message={thongBao.message} onClose={() => setThongBao(null)} />}
     </>

@@ -3,7 +3,7 @@ import { pool } from '../config/db.js';
 // Thuốc còn sử dụng
 export async function layDangDung() {
   const [rows] = await pool.execute(
-    `SELECT t.MaThuoc, t.TenThuoc, v.TenDVT, t.SoLuongTon, t.DonGiaBan
+    `SELECT t.MaThuoc, t.TenThuoc, v.TenDVT, t.SoLuongTon, t.DonGia
        FROM THUOC t JOIN DONVITINH v ON v.MaDVT = t.MaDVT
       WHERE t.is_active
       ORDER BY t.TenThuoc`,
@@ -46,15 +46,10 @@ export async function timTheoTen(ten, conn) {
   return rows[0];
 }
 
-export async function demDangDung(conn = pool) {
-  const [rows] = await conn.execute('SELECT COUNT(*) AS n FROM THUOC WHERE is_active');
-  return rows[0].n;
-}
-
 export async function them(t, conn) {
   const [kq] = await conn.execute(
-    'INSERT INTO THUOC (TenThuoc, MaDVT, DonGiaNhap, DonGiaBan) VALUES (?, ?, ?, ?)',
-    [t.TenThuoc, t.MaDVT, t.DonGiaNhap, t.DonGiaBan],
+    'INSERT INTO THUOC (TenThuoc, MaDVT, DonGia) VALUES (?, ?, ?)',
+    [t.TenThuoc, t.MaDVT, t.DonGia],
   );
   return kq.insertId;
 }
@@ -62,15 +57,11 @@ export async function them(t, conn) {
 // Không cho sửa tồn kho ở đây: tồn chỉ đổi qua phiếu nhập và đơn thuốc
 export async function sua(maThuoc, t, conn) {
   await conn.execute(
-    'UPDATE THUOC SET TenThuoc = ?, MaDVT = ?, DonGiaBan = ?, is_active = ? WHERE MaThuoc = ?',
-    [t.TenThuoc, t.MaDVT, t.DonGiaBan, t.is_active, maThuoc],
+    'UPDATE THUOC SET TenThuoc = ?, MaDVT = ?, DonGia = ?, is_active = ? WHERE MaThuoc = ?',
+    [t.TenThuoc, t.MaDVT, t.DonGia, t.is_active, maThuoc],
   );
 }
 
-// Cộng tồn kho và cập nhật đơn giá theo lần nhập mới (QĐ4)
-export async function nhapThem({ MaThuoc, SoLuongNhap, DonGiaNhap, DonGiaBan }, conn) {
-  await conn.execute(
-    'UPDATE THUOC SET SoLuongTon = SoLuongTon + ?, DonGiaNhap = ?, DonGiaBan = ? WHERE MaThuoc = ?',
-    [SoLuongNhap, DonGiaNhap, DonGiaBan, MaThuoc],
-  );
+export async function congTon(maThuoc, soLuong, conn) {
+  await conn.execute('UPDATE THUOC SET SoLuongTon = SoLuongTon + ? WHERE MaThuoc = ?', [soLuong, maThuoc]);
 }

@@ -3,14 +3,13 @@ import { transaction } from '../config/db.js';
 import { LoiNghiepVu } from '../loi.js';
 import * as danhMucRepo from '../repositories/danhMuc.repo.js';
 import * as thamSoRepo from '../repositories/thamSo.repo.js';
-import * as thuocRepo from '../repositories/thuoc.repo.js';
 import { dungNeuCoLoi, gon, soNguyen } from './kiemTra.js';
 
-// thamSo: tham số giới hạn số mục. bangDung: bảng đang dùng danh mục này.
+// bangDung: bảng đang dùng danh mục này.
 const DANH_MUC = {
-  'loai-benh': { nhan: 'loại bệnh', bang: 'LOAIBENH', khoa: 'MaLoaiBenh', ten: 'TenLoaiBenh', daiToiDa: 255, thamSo: 'SoLoaiBenhToiDa', bangDung: 'PHIEUKHAM' },
-  'cach-dung': { nhan: 'cách dùng', bang: 'CACHDUNG', khoa: 'MaCachDung', ten: 'TenCachDung', daiToiDa: 255, thamSo: 'SoCachDungToiDa', bangDung: 'CT_DONTHUOC' },
-  'don-vi-tinh': { nhan: 'đơn vị tính', bang: 'DONVITINH', khoa: 'MaDVT', ten: 'TenDVT', daiToiDa: 100, thamSo: 'SoDonViToiDa', bangDung: 'THUOC' },
+  'loai-benh': { nhan: 'loại bệnh', bang: 'LOAIBENH', khoa: 'MaLoaiBenh', ten: 'TenLoaiBenh', daiToiDa: 255, bangDung: 'PHIEUKHAM' },
+  'cach-dung': { nhan: 'cách dùng', bang: 'CACHDUNG', khoa: 'MaCachDung', ten: 'TenCachDung', daiToiDa: 255, bangDung: 'CT_DONTHUOC' },
+  'don-vi-tinh': { nhan: 'đơn vị tính', bang: 'DONVITINH', khoa: 'MaDVT', ten: 'TenDVT', daiToiDa: 100, bangDung: 'THUOC' },
 };
 
 function timDanhMuc(loai) {
@@ -27,25 +26,12 @@ export async function layTatCa() {
 }
 
 // ===== Tham số =====
-const tuMot = (gt) => soNguyen(gt, 1, 1000);
 const KIEM_TRA = {
-  SoBenhNhanToiDa: [tuMot, 'Nhập số từ 1 đến 1000'],
+  SoBenhNhanToiDa: [(gt) => soNguyen(gt, 1, 1000), 'Nhập số từ 1 đến 1000'],
   TienKham: [(gt) => soNguyen(gt, 0, 100_000_000), 'Nhập số tiền từ 0 trở lên'],
-  TyLeGiaBan: [docTyLe, 'Nhập số lớn hơn 0, tối đa 10'],
   NguongTonThap: [(gt) => soNguyen(gt, 0, 1_000_000), 'Nhập số từ 0 trở lên'],
-  SoLoaiBenhToiDa: [tuMot, 'Nhập số từ 1 đến 1000'],
-  SoLoaiThuocToiDa: [tuMot, 'Nhập số từ 1 đến 1000'],
-  SoDonViToiDa: [tuMot, 'Nhập số từ 1 đến 1000'],
-  SoCachDungToiDa: [tuMot, 'Nhập số từ 1 đến 1000'],
   HanDungToiThieu: [(gt) => soNguyen(gt, 0, 120), 'Nhập số tháng từ 0 đến 120'],
 };
-
-// Nhận cả '1,2' và '1.2'
-function docTyLe(gt) {
-  const chu = String(gt ?? '').trim().replace(',', '.');
-  const so = Number(chu);
-  return chu && so > 0 && so <= 10 ? so : null;
-}
 
 // duLieu chỉ gồm các tham số muốn đổi, ví dụ { TienKham: 35000 }
 export async function suaThamSo(duLieu) {
@@ -56,18 +42,9 @@ export async function suaThamSo(duLieu) {
     const fields = {};
     const moi = {};
     for (const t of ten) {
-      await thamSoRepo.laySo(t, { conn, khoa: true }); // không cho thêm mục mới trong lúc đang giảm giới hạn
       const [doc, loi] = KIEM_TRA[t];
       moi[t] = doc(duLieu[t]);
       if (moi[t] === null) fields[t] = loi;
-    }
-    // Giới hạn mới không được nhỏ hơn số mục đang có
-    const dangCo = { SoLoaiThuocToiDa: () => thuocRepo.demDangDung(conn) };
-    for (const dm of Object.values(DANH_MUC)) dangCo[dm.thamSo] = () => danhMucRepo.dem(dm, conn);
-    for (const t of ten) {
-      if (fields[t] || !dangCo[t]) continue;
-      const n = await dangCo[t]();
-      if (moi[t] < n) fields[t] = `Đang có ${n}, không giảm thấp hơn được`;
     }
     dungNeuCoLoi(fields);
     for (const t of ten) await thamSoRepo.sua(t, moi[t], conn);
@@ -88,16 +65,11 @@ function baoTrung(err, ten) {
   throw err;
 }
 
-export function themMuc(loai, tenNhap) {
+export async function themMuc(loai, tenNhap) {
   const dm = timDanhMuc(loai);
   const ten = kiemTraTen(dm, tenNhap);
-  return transaction(async (conn) => {
-    const toiDa = await thamSoRepo.laySo(dm.thamSo, { conn, khoa: true });
-    if ((await danhMucRepo.dem(dm, conn)) >= toiDa) {
-      throw new LoiNghiepVu(409, `Đã đủ ${toiDa}/${toiDa} ${dm.nhan} (QĐ2). Tăng quy định trước khi thêm.`);
-    }
-    return { Ma: await danhMucRepo.them(dm, ten, conn), Ten: ten };
-  }).catch((err) => baoTrung(err, ten));
+  const ma = await danhMucRepo.them(dm, ten).catch((err) => baoTrung(err, ten));
+  return { Ma: ma, Ten: ten };
 }
 
 export async function suaMuc(loai, ma, tenNhap) {

@@ -8,19 +8,14 @@ import { dungNeuCoLoi, gon, soNguyen } from './kiemTra.js';
 
 export const GIA_TOI_DA = 1_000_000_000;
 
-// QĐ4: đơn giá bán = đơn giá nhập × tỷ lệ, làm tròn đến đồng
-export const tinhGiaBan = (donGiaNhap, tyLe) => Math.round(donGiaNhap * tyLe);
-
 export async function layTatCa() {
-  const [danhSach, donViTinh, nguongTonThap, soLoaiThuocToiDa, tyLeGiaBan, hanDungToiThieu] = await Promise.all([
+  const [danhSach, donViTinh, nguongTonThap, hanDungToiThieu] = await Promise.all([
     thuocRepo.layTatCa(),
     danhMucRepo.layDonViTinh(),
     thamSoRepo.laySo('NguongTonThap'),
-    thamSoRepo.laySo('SoLoaiThuocToiDa'),
-    thamSoRepo.laySo('TyLeGiaBan'),
     thamSoRepo.laySo('HanDungToiThieu'),
   ]);
-  return { danhSach: danhSach.map((t) => ({ ...t, is_active: Boolean(t.is_active) })), donViTinh, nguongTonThap, soLoaiThuocToiDa, tyLeGiaBan, hanDungToiThieu };
+  return { danhSach: danhSach.map((t) => ({ ...t, is_active: Boolean(t.is_active) })), donViTinh, nguongTonThap, hanDungToiThieu };
 }
 
 // Kiểm tra phần chung của thêm và sửa. Trả về các lỗi tìm thấy.
@@ -37,46 +32,38 @@ async function kiemTraChung(thuoc, maBoQua, conn) {
   return fields;
 }
 
-// QĐ2: số loại thuốc đang sử dụng không vượt quá SoLoaiThuocToiDa
-async function kiemTraSoLoai(toiDa, conn) {
-  if ((await thuocRepo.demDangDung(conn)) >= toiDa) {
-    throw new LoiNghiepVu(409, `Đã đủ ${toiDa}/${toiDa} loại thuốc đang sử dụng (QĐ2).`);
-  }
-}
+// Hai người thêm hoặc đổi tên thuốc cùng lúc phải xếp hàng, để không trùng tên
+const xepHang = (conn) => thamSoRepo.laySo('NguongTonThap', { conn, khoa: true });
 
 export function them(duLieu) {
   return transaction(async (conn) => {
-    // Khóa tham số này để hai người thêm cùng lúc phải xếp hàng, không trùng tên hay vượt số loại
-    const toiDa = await thamSoRepo.laySo('SoLoaiThuocToiDa', { conn, khoa: true });
+    await xepHang(conn);
     const thuoc = {
       TenThuoc: gon(duLieu.TenThuoc),
       MaDVT: Number(duLieu.MaDVT) || 0,
-      DonGiaNhap: soNguyen(duLieu.DonGiaNhap, 1, GIA_TOI_DA),
+      DonGia: soNguyen(duLieu.DonGia, 1, GIA_TOI_DA),
     };
     const fields = await kiemTraChung(thuoc, null, conn);
-    if (thuoc.DonGiaNhap === null) fields.DonGiaNhap = 'Nhập số tiền lớn hơn 0';
+    if (thuoc.DonGia === null) fields.DonGia = 'Nhập số tiền lớn hơn 0';
     dungNeuCoLoi(fields);
-    await kiemTraSoLoai(toiDa, conn);
-    thuoc.DonGiaBan = tinhGiaBan(thuoc.DonGiaNhap, await thamSoRepo.laySo('TyLeGiaBan', { conn }));
     return { ...thuoc, MaThuoc: await thuocRepo.them(thuoc, conn) };
   });
 }
 
 export function sua(maThuoc, duLieu) {
   return transaction(async (conn) => {
-    const toiDa = await thamSoRepo.laySo('SoLoaiThuocToiDa', { conn, khoa: true });
+    await xepHang(conn);
     const cu = await thuocRepo.timTheoMa(maThuoc, conn);
     if (!cu) throw new LoiNghiepVu(404, 'Không tìm thấy thuốc.');
     const thuoc = {
       TenThuoc: gon(duLieu.TenThuoc),
       MaDVT: Number(duLieu.MaDVT) || 0,
-      DonGiaBan: soNguyen(duLieu.DonGiaBan, 1, GIA_TOI_DA),
+      DonGia: soNguyen(duLieu.DonGia, 1, GIA_TOI_DA),
       is_active: Boolean(duLieu.is_active),
     };
     const fields = await kiemTraChung(thuoc, maThuoc, conn);
-    if (thuoc.DonGiaBan === null) fields.DonGiaBan = 'Nhập số tiền lớn hơn 0';
+    if (thuoc.DonGia === null) fields.DonGia = 'Nhập số tiền lớn hơn 0';
     dungNeuCoLoi(fields);
-    if (thuoc.is_active && !cu.is_active) await kiemTraSoLoai(toiDa, conn);
     await thuocRepo.sua(maThuoc, thuoc, conn);
     return { ...thuoc, MaThuoc: maThuoc };
   });

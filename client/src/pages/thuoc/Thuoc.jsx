@@ -37,7 +37,7 @@ export default function Thuoc() {
 
   return (
     <>
-      <PageHead title="Tra cứu thuốc" sub={duLieu && `${dangDung}/${duLieu.soLoaiThuocToiDa} loại thuốc đang sử dụng`}>
+      <PageHead title="Tra cứu thuốc" sub={duLieu && `${dangDung} loại thuốc đang sử dụng`}>
         <Link className="btn" to="/thuoc/in"><Icon name="printer" />In danh sách</Link>
         {duocSua && <button className="btn p" onClick={() => moThem()} disabled={!duLieu}><Icon name="plus" />Thêm thuốc</button>}
       </PageHead>
@@ -67,8 +67,8 @@ export default function Thuoc() {
                 <table>
                   <thead>
                     <tr>
-                      <th className="c">STT</th><th>Tên thuốc</th><th>Đơn vị tính</th><th className="r">Đơn giá nhập</th>
-                      <th className="r">Đơn giá bán</th><th className="r">Số lượng tồn</th><th>Tình trạng</th>{duocSua && <th aria-label="Thao tác" />}
+                      <th className="c">STT</th><th>Tên thuốc</th><th>Đơn vị tính</th>
+                      <th className="r">Đơn giá</th><th className="r">Số lượng tồn</th><th>Tình trạng</th>{duocSua && <th aria-label="Thao tác" />}
                     </tr>
                   </thead>
                   <tbody>
@@ -78,7 +78,7 @@ export default function Thuoc() {
                       return (
                         <tr key={t.MaThuoc} className={t.is_active ? '' : 'mo'}>
                           <td className="c num muted">{i + 1}</td><td><b>{t.TenThuoc}</b></td><td>{t.TenDVT}</td>
-                          <td className="r num muted">{tien(t.DonGiaNhap)}</td><td className="r num"><b>{tien(t.DonGiaBan)}</b></td>
+                          <td className="r num"><b>{tien(t.DonGia)}</b></td>
                           <td className="r num"><b style={{ color: mauTon }}>{tien(t.SoLuongTon)}</b></td>
                           <td><Chip kind={kind}>{nhan}</Chip></td>
                           {duocSua && (
@@ -97,7 +97,7 @@ export default function Thuoc() {
         </>
       )}
       {hopThoai?.loai === 'them' && (
-        <ThemThuoc tenBanDau={hopThoai.ten} duLieu={duLieu} soDangDung={dangDung} onDong={() => setHopThoai(null)}
+        <ThemThuoc tenBanDau={hopThoai.ten} duLieu={duLieu} onDong={() => setHopThoai(null)}
           onXong={(t) => { setTen(''); xong('Đã thêm thuốc', `${t.TenThuoc} · tồn kho 0, lập phiếu nhập để có hàng.`); }} />
       )}
       {hopThoai?.loai === 'sua' && (
